@@ -99,7 +99,7 @@ class Layer:
 
         self.F, self.Point, self.panel, self.check = F, Point, panel, check
         f = self.f = F.Form()
-        f.Text = "Codex Desk · Companion"
+        f.Text = "Codex Config Manager · Desktop Pet"
         f.FormBorderStyle = getattr(F.FormBorderStyle, "None")
         f.StartPosition = F.FormStartPosition.Manual
         f.ShowInTaskbar = False

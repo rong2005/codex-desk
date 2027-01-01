@@ -1,4 +1,4 @@
-Codex 配置台
+Codex 配置助手 / Codex Config Manager
 
 本工具为本地第三方配置编辑器。以下文本为随程序分发的依赖许可。
 Windows 系统提供 Microsoft Edge WebView2 运行时。

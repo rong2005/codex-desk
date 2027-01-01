@@ -21,15 +21,15 @@ py -3.12 -m venv .venv
 
 ```powershell
 .\.venv\Scripts\python.exe src\build.py
-Get-FileHash -Algorithm SHA256 -LiteralPath .\dist\CodexDesk-Python-4.2.exe
+Get-FileHash -Algorithm SHA256 -LiteralPath .\dist\Codex-Config-Manager-4.3.0-Windows-x64.exe
 ```
 
 生成的 Windows 程序内置 Python。若要验证本地窗口启动、语言切换和 DPI，可在隐藏窗口中执行自检。
 
 ```powershell
-Start-Process -FilePath .\dist\CodexDesk-Python-4.2.exe -ArgumentList '--self-check' -WindowStyle Hidden -Wait
+Start-Process -FilePath .\dist\Codex-Config-Manager-4.3.0-Windows-x64.exe -ArgumentList '--self-check' -WindowStyle Hidden -Wait
 Get-Content -LiteralPath "$env:TEMP\CodexDesk-self-check.json" -Encoding utf8
-Start-Process -FilePath .\dist\CodexDesk-Python-4.2.exe -ArgumentList '--pet-check' -WindowStyle Hidden -Wait
+Start-Process -FilePath .\dist\Codex-Config-Manager-4.3.0-Windows-x64.exe -ArgumentList '--pet-check' -WindowStyle Hidden -Wait
 Get-Content -LiteralPath "$env:TEMP\CodexDesk-pet-check.json" -Encoding utf8
 ```
 
@@ -61,3 +61,5 @@ New-Item -ItemType Directory -Force -Path qa\tmp
 [查看验证范围和结果](QA.md)。请勿把真实配置、凭据、工作区备份或本机测试日志提交到仓库。
 
 独立动作预览页和 Windows 桌宠共用一套渲染代码。修改 `src/motion.js` 后，运行 `python qa/sync_gallery.py` 更新 `docs/pet.html`。
+
+Windows 从 EXE 的版本资源读取中英文名称。文件名包含版本、Windows 和处理器架构。助手沿用 %LOCALAPPDATA%\CodexDesk 下的偏好与项目列表。

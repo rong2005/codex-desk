@@ -1,14 +1,14 @@
 # GPT 娘桌宠 · Desktop companion
 
-[中文首页](../README.md) · [English home](../README.en.md) · [English guide](#english) · [Windows x64](https://github.com/rong2005/codex-desk/releases/tag/v4.2.0)
+[中文首页](../README.md) · [English home](../README.en.md) · [English guide](#english) · [Windows x64](https://github.com/rong2005/codex-desk/releases/tag/v4.3.0)
 
 ## 简体中文
 
-这是 Codex Desk 的原创白龙程序员桌宠，拥有 16 个连续动画。首次使用时，桌宠和跟随启动默认关闭。工具使用本机 Codex 的任务记录，无需另外填写 API 密钥。
+这是 Codex Config Manager 的原创白龙程序员桌宠，拥有 16 个连续动画。首次使用时，桌宠和跟随启动默认关闭。工具使用本机 Codex 的任务记录，无需另外填写 API 密钥。
 
-1. 将 EXE 放在固定目录。打开配置台左侧的 **桌宠与启动**，勾选 **显示桌宠**。选定大小后点击 **保存设置**。
-2. 若要与 Codex 一同启动和退出，再勾选 **跟随 Codex 启动**。只勾选跟随时，下一次检测到 Codex 会打开配置台主窗口。只勾选显示时，桌宠立即出现，以后打开配置台时也会出现。
-3. 按住左键拖动角色。悬停约 0.2 秒展开看板。指针可以移到面板里，离开两者约 0.6 秒后看板收起。右键菜单可打开配置台、关闭显示或本次退出。
+1. 将 EXE 放在固定目录。打开配置助手左侧的 **桌宠与启动**，勾选 **显示桌宠**。选定大小后点击 **保存设置**。
+2. 若要与 Codex 一同启动和退出，再勾选 **跟随 Codex 启动**。只勾选跟随时，下一次检测到 Codex 会打开配置助手主窗口。只勾选显示时，桌宠立即出现，以后打开配置助手时也会出现。
+3. 按住左键拖动角色。悬停约 0.2 秒展开看板。指针可以移到面板里，离开两者约 0.6 秒后看板收起。右键菜单可打开配置助手、关闭显示或本次退出。
 4. **眨眼与睡眠闭眼** 默认开启，可单独关闭。待命时头摆正，视线先于头和肩膀移动。读书会换行，打字主要看屏幕，喝茶先看杯沿。悬停时她会短暂回应，睡着时保持休息。[动作设计与研究依据](ATTENTION.md)
 5. 设置页选 **连续播放** 预览全部动画，停止连播后，选中的动作仍会继续。也可以在[动作小剧场](https://rong2005.github.io/codex-desk/pet.html)切换动作、暂停或调节速度。
 
@@ -28,7 +28,7 @@
 
 ### 从旧版升级
 
-在旧版关闭显示和跟随，保存后退出旧版。将 4.2.0 放在固定目录，打开「桌宠与启动」重新启用。程序会记住原来的桌宠位置和偏好。如果旧版保存了关闭眨眼的偏好，请重新勾选并保存。
+在旧版关闭显示和跟随，保存后退出旧版。将 4.3.0 放在固定目录，打开「桌宠与启动」重新启用。程序会记住原来的桌宠位置和偏好。如果旧版保存了关闭眨眼的偏好，请重新勾选并保存。
 
 ### 看板和权限
 
@@ -48,7 +48,7 @@
 This original white dragon programmer has 16 animations. Both the desktop pet and the Windows login watcher are off on a fresh install.
 
 1. Keep the EXE in a permanent folder. Select **Pet & startup** in the sidebar, turn on **Show desktop pet**, choose a size and save.
-2. Turn on **Start with Codex** to follow Codex and exit when it closes. With only that switch on, the watcher opens the settings window when it detects Codex. With only the pet enabled, it appears now and whenever you launch Codex Desk.
+2. Turn on **Start with Codex** to follow Codex and exit when it closes. With only that switch on, the watcher opens the settings window when it detects Codex. With only the pet enabled, it appears now and whenever you launch Codex Config Manager.
 3. Drag to move. Hover for about 0.2 seconds, then move into the dashboard. After the pointer leaves both surfaces for 0.6 seconds, the dashboard hides. Right-click to open settings, hide the pet or quit until the next launch.
 4. **Blink and close eyes during sleep** is on by default. You can turn it off. The pet stands upright, looks at task targets and briefly acknowledges a hover when awake. [Motion design and sources](ATTENTION.md#english)
 5. Choose **Play all** to preview the full set. Stop the tour to keep a single action moving. The [motion studio](https://rong2005.github.io/codex-desk/pet.html?en) lets you switch, slow down and pause animations. [Watch the 57-second video](https://rong2005.github.io/codex-desk/en/#companion).
@@ -67,7 +67,7 @@ Idle time begins when the pet opens or all tasks finish. The pet uses the earlie
 
 ### Upgrading from earlier builds
 
-Turn off both options in the old app, save and exit. Put the new EXE in a permanent folder. Re-enable both options in 4.2.0. Your position and preferences are preserved. If a previous version saved blinking as off, enable it once and save.
+Turn off both options in the old app, save and exit. Put the new EXE in a permanent folder. Re-enable both options in 4.3.0. Your position and preferences are preserved. If a previous version saved blinking as off, enable it once and save.
 
 ### Conversations and approvals
 

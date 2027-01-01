@@ -348,7 +348,7 @@ class Center:
             or any(hooks.detect(docs[f])[0] or hooks.detect(docs[f])[1] for f in deps)
             or any(f.is_file() for f in others if f.name == "hooks.json")
         ):
-            notes.append("存在其他 Hook，可能影响子代理。配置台不会覆盖这些规则。")
+            notes.append("项目已有其他 Hook，可能影响子代理。助手会保留这些规则。")
         if (p / "AGENTS.override.md").exists():
             notes.append("AGENTS.override.md 优先于 AGENTS.md，请手动核对指令。")
         if (STAMP in text or END in text) and not marker:

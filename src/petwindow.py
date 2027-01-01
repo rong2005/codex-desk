@@ -12,6 +12,7 @@ import companion as cp
 from core import atomic, json_read, safe
 from live import VALID_ID, SessionIndex, live
 from poses import SPRITES, Mood
+from product import TITLE_EN, branded
 from session_control import SettingError, perform
 
 BASE = Path(__file__).resolve().parent
@@ -21,7 +22,7 @@ def markup():
     html = (BASE / "dashboard.html").read_text("utf8")
     for k in ("icons.js", "dashboard.js", "dashboard.css", "stage.js", "motion.js"):
         html = html.replace("@@" + k + "@@", (BASE / k).read_text("utf8"))
-    return html
+    return branded(html)
 
 
 def fixture():
@@ -252,7 +253,7 @@ class Companion:
                 self.menu.Dispose()
             self.menu = F.ContextMenuStrip()
             for title, handler in [
-                ("Codex Desk" if en else "打开配置台", self.settings),
+                (TITLE_EN if en else "打开配置助手", self.settings),
                 ("Hide pet" if en else "关闭桌宠显示", self.disable),
                 ("Quit this run" if en else "本次退出", self.exit),
             ]:
@@ -366,7 +367,7 @@ def run(check=False):
             return br.dispatch(action, data)
 
     win = webview.create_window(
-        "Codex Desk · GPT Companion",
+        TITLE_EN + " · Conversations",
         html=markup(),
         js_api=Endpoint(),
         width=456,
@@ -531,7 +532,14 @@ def run(check=False):
             win.destroy()
 
     try:
-        webview.start(launch, gui="edgechromium", debug=False, http_server=False, private_mode=True)
+        webview.start(
+            launch,
+            gui="edgechromium",
+            debug=False,
+            http_server=False,
+            private_mode=True,
+            icon=str(BASE / "desk.ico"),
+        )
     finally:
         br.stop.set()
         br.wake.set()

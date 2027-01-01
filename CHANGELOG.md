@@ -1,6 +1,13 @@
 # 版本记录 · Changelog
 
-[简体中文](README.md) · [English](README.en.md) · [v4.2.0](https://github.com/rong2005/codex-desk/releases/tag/v4.2.0)
+[简体中文](README.md) · [English](README.en.md) · [v4.3.0](https://github.com/rong2005/codex-desk/releases/tag/v4.3.0)
+
+## 4.3.0
+
+- 原来的 Codex Desk 现名「Codex 配置助手」。更新 Windows 图标、标题栏、文件属性、下载文件名和中英文主页。保留原来的配置、桌宠位置与备份路径。
+- 重写模型、子代理、上下文、权限、保存目录和桌宠的小字说明。完全访问按钮会改动哪些权限，点击前就能看到。
+- Codex Desk is now Codex Config Manager. Updated the Windows icon, title, file properties, download names and both language editions. Existing settings, pet position and backup paths are preserved.
+- Rewrote inline help for models, limits, context, access, output folders and the pet. The permissions page explains both changes made by the full access shortcut.
 
 ## 4.2.0
 

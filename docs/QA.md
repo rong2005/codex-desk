@@ -2,6 +2,12 @@
 
 [简体中文](../README.md) · [English](../README.en.md)
 
+## 4.3.0
+
+新版通过 22 项配置测试、11 项桌宠逻辑测试、14 组界面流程、576 组主界面布局和 16 组会话面板布局检查。EXE 包含两种语言的产品名称和 10 档图标。Windows 原生自检覆盖标题、图标、语言、显示缩放、桌宠绘制和悬停。
+
+The build passed 22 configuration tests, 11 pet tests, 14 interface workflows, 576 main-window layouts and 16 dashboard layouts. The EXE contains localized Windows version resources and 10 icon sizes. Native checks covered the title, icon, language, display scale, animation and hover.
+
 ## 4.2.0
 
 检查所有 16 个动作和 240 个有向过渡，共采样 13,808 帧，无空帧或边缘裁切。自动检查包括原画中立位校平、眨眼开关、睡眠闭眼、眼神先于头和上身移动、阅读换行、屏幕与键盘切换、悬停回应和睡眠时不被打扰。另验证原有配置、保存回读、双语设置和主窗口布局。

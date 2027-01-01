@@ -4,7 +4,7 @@ const T=(z,e)=>en?e:z
 const statuses=()=>({running:T('运行中','Running'),approval:T('待审批','Review'),input:T('等回复','Your turn'),idle:T('空闲','Idle'),done:T('已完成','Done'),failed:T('失败','Failed'),interrupted:T('已中断','Stopped'),unconfirmed:T('待确认','Unknown')})
 const phases=()=>({waiting:T('等你派任务','Ready for a task'),rest:T('休息片刻','Taking a break'),sleepy:T('有点困了','Getting sleepy'),confident:T('干劲十足','In the zone'),fatigued:T('揉揉肩，接着写','Feeling tired'),spent:T('累趴了','Worn out')})
 const approvals=()=>({'on-request':T('按需询问','On request'),auto:T('自动审核','Auto review'),never:T('从不询问','Never ask')})
-const msg=()=>({denied:T('无法更改这项设置。','This setting cannot be changed.'),timeout:T('响应超时，请在 Codex 核对。','Timed out. Check this thread in Codex.'),unavailable:T('请在 Codex 中打开此对话。','Open this conversation in Codex.'),busy:T('对话正在运行或被占用，请在 Codex 中调整。','This thread is busy. Edit it in Codex.'),unsupported:T('当前 Codex 不支持对话设置。','This version of Codex cannot edit thread settings.'),rejected:T('Codex 未接受更改，请检查权限或模型。','Codex rejected this change. Check permissions and model.'),unverified:T('无法确认是否写入，请在 Codex 核实。','Could not verify the change. Check in Codex.'),model:T('请选择本机模型支持的推理档位。','Pick a supported reasoning level.'),missing:T('对话已不可用。','Thread unavailable.'),changed:T('对话已更新，请重新选择后再应用。','The thread changed. Select the settings again.'),no_cli:T('未找到 Codex CLI，只能查看。','Codex CLI not found. Read only.')})
+const msg=()=>({denied:T('无法更改这项设置。','This setting cannot be changed.'),timeout:T('响应超时，请在 Codex 核对。','Timed out. Check this thread in Codex.'),unavailable:T('请在 Codex 中打开此对话。','Open this conversation in Codex.'),busy:T('对话正在运行或被占用。点「转到对话」回到 Codex 调整。','This chat is busy. Choose Open in Codex to edit it.'),unsupported:T('当前 Codex 不支持对话设置。','This version of Codex cannot edit thread settings.'),rejected:T('Codex 未接受更改，请检查权限或模型。','Codex rejected this change. Check permissions and model.'),unverified:T('无法确认是否写入，请在 Codex 核实。','Could not verify the change. Check in Codex.'),model:T('请选择本机模型支持的推理档位。','Pick a supported reasoning level.'),missing:T('对话已不可用。','Thread unavailable.'),changed:T('对话已更新，请重新选择后再应用。','The thread changed. Select the settings again.'),no_cli:T('找不到 Codex CLI，暂时只能查看对话设置。','Codex CLI not found. Read only.')})
 const active=r=>['running','input','approval'].includes(r.status)
 const short=n=>n==null?'—':n>=1e6?+(n/1e6).toFixed(2)+'M':n>=1000?+(n/1000).toFixed(1)+'K':String(n)
 const pct=r=>r.window>0&&r.used!=null?Math.round(r.used/r.window*100):null
@@ -23,9 +23,9 @@ async function call(a,data={}){
 function panelChrome(){
  document.documentElement.classList.toggle('night',view.ui?.theme==='dark')
  document.documentElement.lang=en?'en':'zh-CN'
- $('badge').innerHTML=I('spark',24)
- $('title').textContent=T('GPT 娘 · 会话看板','GPT Companion')
- label('settings','sliders2',T('打开配置台','Open Codex Desk'))
+ $('badge').innerHTML='<img src="@@brand-icon@@" width="43" height="43" alt="">'
+ $('title').textContent=T('Codex 会话看板','Codex conversations')
+ label('settings','sliders2',T('打开 Codex 配置助手','Open Codex Config Manager'))
  label('close','x',T('收起','Dismiss'))
  $('glass').innerHTML=I('search',15)
  $('query').placeholder=T('搜索对话或项目','Search conversations')
@@ -44,9 +44,9 @@ function draw(){
  if(!view)return
  const unavailable=['missing','incompatible','reading'].includes(view.notice)
  $('phase').innerHTML=`<i class="dot"></i>${esc(phases()[view.phase]||'Codex')} · ${elapsed(view.age)}`
- $('meters').innerHTML=[[view.active,T('总并发','Total active')],[view.roots,T('主对话','Main chats')],[view.workers,T('子代理','Subagents')]].map(([v,t])=>`<div><b>${unavailable?'—':v}</b><small>${t}</small></div>`).join('')
+ $('meters').innerHTML=[[view.active,T('总并发','Total active')],[view.roots,T('主对话','Main chats')],[view.workers,T('子代理','Subagents')]].map(([v,t])=>`<div title="${esc(t===T('总并发','Total active')?T('正在进行的主对话和子代理合计，含等待回复或审批的任务。','Active main chats and agents, including turns waiting for input or approval.'):t===T('主对话','Main chats')?T('你直接发起、目前还没结束的对话。','Your main chats with a turn in progress.'):T('主对话派出的子代理中，还有多少正在工作。','Subagents with active tasks.'))}"><b>${unavailable?'—':v}</b><small>${t}</small></div>`).join('')
  $('notice').hidden=!view.notice
- $('notice').textContent=!view.notice?'':view.notice==='partial'?T('部分状态来自近期事件，可能有延迟。','Some states are estimated from recent events.'):T('暂时读不到 Codex 记录，稍后自动重试。','Codex records unavailable. Retrying…')
+ $('notice').textContent=!view.notice?'':view.notice==='partial'?T('部分状态来自近期事件，可能有延迟。','Some states are estimated from recent events.'):T('暂时读不到 Codex 的记录，助手会自动重试。','Codex records unavailable. Retrying…')
  const q=$('query').value.toLowerCase().trim(),s=$('scope').value
  const ids=view.order.filter(id=>{
    const r=view.rows[id]
@@ -73,9 +73,9 @@ function detail(){
  if(!r||!parent)return
  const p=pct(r),time=active(r)&&r.start?elapsed(view.now-r.start):r.recent?new Date(r.recent*1000).toLocaleString(en?'en-US':'zh-CN',{month:'short',day:'numeric',hour:'2-digit',minute:'2-digit',hour12:false}):'—'
  const stat=`<b class="clip" title="${esc(r.name)}">${esc(r.name)}</b>${state(r)}`
- const hint=T('最近一次请求的用量估算，压缩后会更新','Estimated from the latest request. Changes after compaction.')
+ const hint=T('用最近一次请求的 token 数除以对话窗口大小。压缩后等新记录更新。','Last request divided by its context window. After compaction, wait for a new sample.')
  $('single').innerHTML=`<div class="line">${stat}</div><div class="usage" title="${hint}"><span>${T('上下文估算','Context est.')}</span><span class="muted">${short(r.used)} / ${short(r.window)}</span><b>${p===null?'—':p+'%'}</b></div><div class="bar"><i class="${p>=85?'hot':''}" style="width:${Math.min(100,p||0)}%"></i></div>
- <div class="slot">${I('users',14)} ${T('子代理','Agents')} ${parent.working} / ${parent.limit??'—'} · ${T('累计','Total')} ${short(r.cumulative)}<span>${I('clock',13)} ${esc(time)}</span></div>`
+ <div class="slot">${I('users',14)} ${T('子代理','Agents')} ${parent.working} / ${parent.limit??'—'} · ${T('累计用量','Total tokens')} ${short(r.cumulative)}<span>${I('clock',13)} ${esc(time)}</span></div>`
  const children=parent.children.length?[root,...parent.children].map(k=>{
    const x=view.rows[k]
    return `<button data-child="${esc(k)}" class="${k===selected?'pick':''}">${active(x)?'<i class="dot"></i>':''}${k===root?T('主对话','Main'):esc(x.name.slice(0,20))}</button>`
@@ -101,9 +101,9 @@ function fields(){
 }
 function feedback(){
  const r=view.rows[selected],block=locked(r)
- let note=r.sub||r.archived?T('子代理和归档对话仅供查看。','Subagents and archived chats are read only.'):!view.cli?msg().no_cli:block?msg().busy:T('设置在下一轮生效。待审批请求请在 Codex 处理。','Next turn only. Handle pending reviews in Codex.')
- if(draft.approval==='never')note=T('从不询问会跳过审批提示，文件权限保持原样。','No approval prompts. File access stays unchanged.')
- if(ack)note=T('再次点击确认切换审批方式。','Click again to confirm the approval policy.')
+ let note=r.sub||r.archived?T('子代理和归档对话仅供查看。','Subagents and archived chats are read only.'):!view.cli?msg().no_cli:block?msg().busy:T('下次发消息时生效。当前的审批请求请回到 Codex 处理。','Applies to your next message. Review pending requests in Codex.')
+ if(draft.approval==='never')note=T('「从不询问」只关闭命令审批提示，文件权限不变。','No approval prompts. File access stays unchanged.')
+ if(ack)note=T('请核对审批方式，再点「确认更改」。','Click again to confirm the approval policy.')
  $('feedback').textContent=saving?T('正在写入并核对…','Saving and verifying…'):error?msg()[error]||msg().unavailable:good||note
  $('feedback').className=error?'bad':good?'good':''
  $('apply').textContent=saving?T('核对中…','Checking…'):ack?T('确认更改','Confirm change'):T('应用到下一轮','Apply next turn')

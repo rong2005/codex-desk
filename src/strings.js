@@ -20,7 +20,7 @@ const errors={
 '未找到该目录的直接信任记录。Codex 只加载受信任项目的本地设置。':'No direct trust record found. Make sure Codex trusts this project before using its settings.',
 '存在上级项目配置。已按目录层级估算继承值，请注意实际工作区根目录。':'A parent configuration was found. Inherited values are estimated from folder order.',
 '检测到多条固定规则，已停用自动同步。':'Several fixed rules were found. Automatic updates are disabled.',
-'存在其他 Hook，可能影响子代理。配置台不会覆盖这些规则。':'Other hooks may affect subagents. Those hooks are preserved.',
+'项目已有其他 Hook，可能影响子代理。助手会保留这些规则。':'Other hooks may affect subagents. Those hooks are preserved.',
 'AGENTS.override.md 优先于 AGENTS.md，请手动核对指令。':'AGENTS.override.md takes priority over AGENTS.md. Check its instructions.',
 '调度标记不完整，已禁止自动修改调度规则。':'Instruction markers are incomplete. Automatic updates are disabled.',
 'AGENTS.md 有自定义代理指令，保存时将保留原文。':'Existing custom subagent instructions in AGENTS.md will be preserved.',

@@ -1,22 +1,22 @@
 <p align="center">
-  <a href="README.md">简体中文</a>　·　<strong>English</strong>　·　<a href="https://rong2005.github.io/codex-desk/en/">Website</a>　·　<a href="https://rong2005.github.io/codex-desk/en/#limits">Try the calculator</a>　·　<a href="https://github.com/rong2005/codex-desk/releases/tag/v4.2.0">All downloads</a>
+  <a href="README.md">简体中文</a>　·　<strong>English</strong>　·　<a href="https://rong2005.github.io/codex-desk/en/">Website</a>　·　<a href="https://rong2005.github.io/codex-desk/en/#limits">Try the calculator</a>　·　<a href="https://github.com/rong2005/codex-desk/releases/tag/v4.3.0">All downloads</a>
 </p>
 
 <p align="center">
-  <a href="https://rong2005.github.io/codex-desk/en/"><img src="docs/brand/banner-en.png" width="100%" alt="Codex Desk for Windows · Set a limit of 32 Ultra subagents and preview approximately 828K usable tokens"></a>
+  <a href="https://rong2005.github.io/codex-desk/en/"><img src="docs/brand/banner-en.png" width="100%" alt="Codex Config Manager for Windows · Set a limit of 32 Ultra subagents and preview approximately 828K usable tokens"></a>
 </p>
 
 <p align="center">
-  <a href="https://github.com/rong2005/codex-desk/releases/download/v4.2.0/CodexDesk-Python-4.2.exe"><img src="docs/brand/exe-en.png" width="336" alt="Download for Windows · EXE"></a>&nbsp;&nbsp;<a href="https://github.com/rong2005/codex-desk/releases/download/v4.2.0/CodexDesk-4.2.0-Windows-x64.zip"><img src="docs/brand/zip-en.png" width="226" alt="Download portable ZIP for Windows x64"></a>
+  <a href="https://github.com/rong2005/codex-desk/releases/download/v4.3.0/Codex-Config-Manager-4.3.0-Windows-x64.exe"><img src="docs/brand/exe-en.png" width="336" alt="Download for Windows · EXE"></a>&nbsp;&nbsp;<a href="https://github.com/rong2005/codex-desk/releases/download/v4.3.0/Codex-Config-Manager-4.3.0-Windows-x64.zip"><img src="docs/brand/zip-en.png" width="226" alt="Download portable ZIP for Windows x64"></a>
 </p>
 
 <p align="center">
-  <a href="https://github.com/rong2005/codex-desk/releases/tag/v4.2.0"><img src="docs/brand/v4.svg" width="93" alt="v4.2.0"></a> <a href="https://github.com/rong2005/codex-desk/releases/tag/v4.2.0"><img src="docs/brand/badge-win.png" width="140" alt="Windows x64"></a> <a href="docs/BUILD.en.md"><img src="docs/brand/badge-py.png" width="130" alt="Python 3.12"></a> <a href="LICENSE"><img src="docs/brand/badge-mit.png" width="78" alt="MIT"></a> <a href="README.md"><img src="docs/brand/badge-lang.png" width="108" alt="中文 / English"></a>
+  <a href="https://github.com/rong2005/codex-desk/releases/tag/v4.3.0"><img src="docs/brand/v4.svg" width="93" alt="v4.3.0"></a> <a href="https://github.com/rong2005/codex-desk/releases/tag/v4.3.0"><img src="docs/brand/badge-win.png" width="140" alt="Windows x64"></a> <a href="docs/BUILD.en.md"><img src="docs/brand/badge-py.png" width="130" alt="Python 3.12"></a> <a href="LICENSE"><img src="docs/brand/badge-mit.png" width="78" alt="MIT"></a> <a href="README.md"><img src="docs/brand/badge-lang.png" width="108" alt="中文 / English"></a>
 </p>
 
-**Codex Desk** is a Windows app for tuning concurrency and reasoning per project. Pick separate models for the primary agent and subagents, then review the files and values that will change.
+**Codex Config Manager** lets you choose models, subagent limits and file access per project on Windows. Review changes before saving, restore a backup, or hover over the pet to check active chats. Previously called Codex Desk. Your saved projects and backups still work.
 
-## 4.2 · An animated desktop companion
+## Desktop pet and conversation dashboard
 
 [**Try the 16 interactive animations**](https://rong2005.github.io/codex-desk/pet.html?en) · [Watch the full video](https://rong2005.github.io/codex-desk/en/#companion) · [Startup, privacy and removal](docs/COMPANION.md#english)
 
@@ -40,7 +40,7 @@ Choose **32 × Ultra** to set a limit of **32 concurrent Ultra subagents**, then
 
 ## Key features
 
-| What you want to do | How Codex Desk helps |
+| What you want to do | How Codex Config Manager helps |
 | --- | --- |
 | **Manage multiple projects** | Discover local projects and session folders. Check which settings come from global defaults and which have project overrides. |
 | **Choose separate models and effort levels** | Configure the primary agent and subagents independently. For example, use Ultra for planning and Max for delegated tasks. |
@@ -51,7 +51,7 @@ Choose **32 × Ultra** to set a limit of **32 concurrent Ultra subagents**, then
 
 ## Get started
 
-1. Download **CodexDesk-Python-4.2.exe** from [Releases](https://github.com/rong2005/codex-desk/releases/latest), or choose the Windows ZIP for the app, instructions and third-party notices. The executable bundles Python. It requires Windows 10/11 x64 and the Microsoft Edge WebView2 Runtime.
+1. Download **Codex-Config-Manager-4.3.0-Windows-x64.exe** from [Releases](https://github.com/rong2005/codex-desk/releases/latest), or choose the Windows ZIP for the app, instructions and third-party notices. The executable bundles Python. It requires Windows 10/11 x64 and the Microsoft Edge WebView2 Runtime.
 2. Switch to **EN** at the top right. Select a project in the sidebar and check the path below its name. Choose **Global settings** for defaults shared by projects without their own overrides.
 3. Pick a preset or adjust the primary and subagent settings separately. Choose **Review & save**, check the files and values, then confirm. Opening the app, switching languages and selecting presets leave your Codex files unchanged.
 4. Start a new Codex chat in the project. If you changed a pinned hook, review and trust it in Codex using `/hooks`. Existing sessions may retain earlier settings.
@@ -113,4 +113,4 @@ Share feedback in [Issues](https://github.com/rong2005/codex-desk/issues). Use o
 
 ## License
 
-The original code in Codex Desk is available under the [MIT License](LICENSE). Include the copyright and permission notices in copies or substantial portions of the software. Third-party components retain their [respective licenses](src/THIRD_PARTY.txt).
+The original code in Codex Config Manager is available under the [MIT License](LICENSE). Include the copyright and permission notices in copies or substantial portions of the software. Third-party components retain their [respective licenses](src/THIRD_PARTY.txt).

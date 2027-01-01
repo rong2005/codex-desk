@@ -45,7 +45,7 @@ h1 em{font-style:normal;color:var(--mint);white-space:nowrap}
 .fine a{text-decoration:underline;text-underline-offset:3px}
 .demo{min-width:0;margin:0;align-self:center;scroll-margin-top:24px}
 .movie{position:relative;overflow:hidden;border-radius:16px;background:#0d1730;box-shadow:0 0 0 1px #dae3ff38,0 30px 85px #0004,0 0 82px #5152cd29}
-video{width:100%;aspect-ratio:1080/880;object-fit:contain;cursor:pointer}
+video{width:100%;aspect-ratio:1080/990;object-fit:contain;cursor:pointer}
 .playerbar{background:#131e38;color:white;padding:9px 15px;gap:15px;font-size:13px}
 .playerbar button{display:flex;gap:8px;align-items:center;min-height:26px;white-space:nowrap;font-weight:560}
 .playerbar button:hover,.caption a:hover{color:var(--mint)}
@@ -115,3 +115,8 @@ button.share,.action.share{padding:11px 15px;border-radius:9px;font-size:14px;co
 .pet-grid a{color:var(--blue);font-weight:650}.pet-grid video{display:block;width:100%;height:auto;aspect-ratio:1040/640;border-radius:17px;border:1px solid var(--line);background:var(--paper)}
 .pet-grid figcaption{margin-top:12px;text-align:center;font-size:14px;color:var(--muted)}
 @media(max-width:900px){.pet-grid{grid-template-columns:minmax(0,1fr)}.pet-grid p{font-size:16px}}
+
+@media(max-width:1130px){.brand{font-size:18px;gap:7px}.brand img{width:31px;height:31px}}
+@media(max-width:650px){.brand{font-size:17px;gap:6px}.brand img{width:29px;height:29px}header .group{gap:9px}}
+@media(max-width:440px){.brand{font-size:15px;letter-spacing:-.45px}header .group{gap:7px}header .brand img{width:27px;height:27px}}
+@media(max-width:360px){:lang(en) header .brand{font-size:14px;letter-spacing:-.6px}:lang(en) header .brand img{width:22px;height:22px}}

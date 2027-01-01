@@ -1,4 +1,4 @@
-"""Codex 配置台. All rendering is local in WebView2; no listening port."""
+"""Codex Config Manager. All rendering is local in WebView2; no listening port."""
 
 import ctypes
 import ctypes.wintypes
@@ -10,9 +10,7 @@ import traceback
 from pathlib import Path
 
 from center import ASSETS, Center, atomic, json_read, safe, safe_err
-
-APP = "Codex 配置台 4.2"
-EN_TITLE = "Codex Desk 4.2"
+from product import APP, APP_ID, EN_TITLE, branded
 
 
 def dpi_init():
@@ -193,11 +191,12 @@ def markup():
         "pet_settings.js",
     ]:
         s = s.replace("@@" + k + "@@", (ASSETS / k).read_text("utf8"))
-    return s
+    return branded(s)
 
 
 def main():
     dpi_init()
+    ctypes.windll.shell32.SetCurrentProcessExplicitAppUserModelID(APP_ID)
     import webview
     from webview.platforms.edgechromium import EdgeChrome
 
@@ -284,7 +283,13 @@ def main():
     )
     br._window = win
     win.events.closing += br._closing
-    options = dict(gui="edgechromium", debug=False, http_server=False, private_mode=True)
+    options = dict(
+        gui="edgechromium",
+        debug=False,
+        http_server=False,
+        private_mode=True,
+        icon=str(ASSETS / "desk.ico"),
+    )
 
     def check():
         try:
@@ -296,6 +301,9 @@ def main():
                 if ui and ui.get("slider") == "32" and ui.get("bridge") and ui.get("loaded", 0) > 0:
                     ui["state"] = "ok"
                     ui["dpiV2"] = dpi_kind()
+                    ui["icon"] = win.evaluate_js('document.querySelector("#brand img")?.naturalWidth')
+                    if not ui["icon"]:
+                        ui["state"] = "error"
                     ui["lang"] = win.evaluate_js("document.documentElement.lang")
                     ui["dpr"] = win.evaluate_js("window.devicePixelRatio")
                     # Validate language and scaling in the packaged window without saving preferences.

@@ -21,15 +21,15 @@ The checker build creates `src/guard.zip`. Git ignores this local build artifact
 
 ```powershell
 .\.venv\Scripts\python.exe src\build.py
-Get-FileHash -Algorithm SHA256 -LiteralPath .\dist\CodexDesk-Python-4.2.exe
+Get-FileHash -Algorithm SHA256 -LiteralPath .\dist\Codex-Config-Manager-4.3.0-Windows-x64.exe
 ```
 
 The executable includes Python. To check desktop startup, language switching and DPI handling, run the built-in diagnostic in a hidden window.
 
 ```powershell
-Start-Process -FilePath .\dist\CodexDesk-Python-4.2.exe -ArgumentList '--self-check' -WindowStyle Hidden -Wait
+Start-Process -FilePath .\dist\Codex-Config-Manager-4.3.0-Windows-x64.exe -ArgumentList '--self-check' -WindowStyle Hidden -Wait
 Get-Content -LiteralPath "$env:TEMP\CodexDesk-self-check.json" -Encoding utf8
-Start-Process -FilePath .\dist\CodexDesk-Python-4.2.exe -ArgumentList '--pet-check' -WindowStyle Hidden -Wait
+Start-Process -FilePath .\dist\Codex-Config-Manager-4.3.0-Windows-x64.exe -ArgumentList '--pet-check' -WindowStyle Hidden -Wait
 Get-Content -LiteralPath "$env:TEMP\CodexDesk-pet-check.json" -Encoding utf8
 ```
 
@@ -61,3 +61,5 @@ The following integration tests require a local `codex.exe` on PATH with the cor
 [Verification results and scope](QA.md). Do not commit personal settings, credentials, workspace backups or local test logs.
 
 The portable gallery embeds the same renderer as the Windows app. After editing `src/motion.js`, run `python qa/sync_gallery.py` to refresh `docs/pet.html`.
+
+Windows reads the bilingual product name from the EXE version resource. The main executable and ZIP share a versioned, platform-specific filename. Existing user data stays under %LOCALAPPDATA%\CodexDesk.

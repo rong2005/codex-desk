@@ -7,6 +7,8 @@ from pathlib import Path
 import PyInstaller.__main__
 import webview
 
+from product import PACKAGE
+
 base = Path(__file__).resolve().parent
 os.chdir(base.parent)
 if not (base / "guard.zip").is_file():
@@ -15,7 +17,8 @@ if not (base / "guard.zip").is_file():
     subprocess.run([sys.executable, str(base / "build_guard.py")], check=True)
 options = [
     str(base / "desk.py"),
-    "--name=CodexDesk-Python-4.2",
+    "--name=" + PACKAGE,
+    "--version-file=" + str(base / "windows_version.txt"),
     "--onefile",
     "--noconsole",
     "--noconfirm",
@@ -49,6 +52,8 @@ options = [
     "--log-level=WARN",
 ]
 for f in [
+    "app-icon.png",
+    "desk.ico",
     "style.css",
     "app.js",
     "pet_settings.js",

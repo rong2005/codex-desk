@@ -75,7 +75,7 @@ class Suite:
 def examine(page):
     return page.evaluate("""()=>{
     const a=[]
-    for(let s of ['#desk','#viewport','#content','.panel','dialog[open] .modalBody','#heading','#foot','#sidebottom','#tabs','.grid','.sectionHead','.modalTitle','.modalFoot','.hero .row','.primary','.langswitch','.rulerow','.sizeList','.historyRow']){
+    for(let s of ['#desk','#viewport','#content','.panel','dialog[open] .modalBody','#heading','#foot','#sidebottom','#tabs','#brand','.brandName','.captionText','.role','.petHero','.modelIntro','.setting','.grid','.sectionHead','.modalTitle','.modalFoot','.hero .row','.primary','.langswitch','.rulerow','.sizeList','.historyRow']){
       for(let el of document.querySelectorAll(s)){
        if(el.clientWidth>0 && el.scrollWidth>el.clientWidth+3)a.push([s,el.scrollWidth,el.clientWidth])
       }
