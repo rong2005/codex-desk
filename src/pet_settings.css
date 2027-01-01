@@ -11,9 +11,9 @@
 .petRow,.petSize label{cursor:pointer}
 .petRow small,.petHint{display:block;margin-top:4px}
 .petRow input,.petSize input{opacity:0;position:absolute;width:1px;height:1px}
-.petRow i{width:39px;height:23px;border-radius:20px;background:#8795a9;position:relative}
-.petRow i:after{content:'';position:absolute;left:3px;top:3px;width:17px;height:17px;border-radius:50%;background:white}
-.petRow input:checked+i{background:var(--good)}
+.petRow i{width:39px;height:23px;border-radius:20px;background:var(--off-switch);position:relative}
+.petRow i:after{content:'';position:absolute;left:3px;top:3px;width:17px;height:17px;border-radius:50%;background:var(--knob)}
+.petRow input:checked+i{background:var(--button)}
 .petRow input:checked+i:after{left:19px}
 .petRow input:focus-visible+i,.petSize input:focus-visible+span{outline:3px solid var(--blueborder)}
 .petSize{border-bottom:0}

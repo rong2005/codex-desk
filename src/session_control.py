@@ -59,7 +59,7 @@ class RPC:
                 "initialize",
                 dict(
                     clientInfo=dict(
-                        name="codex_desk_companion", title="Codex Config Manager", version="4.3.1"
+                        name="codex_desk_companion", title="Codex Config Manager", version="4.4.0"
                     ),
                     capabilities={"experimentalApi": True},
                 ),

@@ -1,6 +1,13 @@
 # 版本记录 · Changelog
 
-[简体中文](README.md) · [English](README.en.md) · [v4.3.1](https://github.com/rong2005/codex-desk/releases/tag/v4.3.1)
+[简体中文](README.md) · [English](README.en.md) · [v4.4.0](https://github.com/rong2005/codex-desk/releases/tag/v4.4.0)
+
+## 4.4.0
+
+- 默认跟随 Windows 应用模式，也可固定浅色或深色。六套配色和自选色支持即时预览，应用后同步到桌宠看板。
+- 首次升级保留语言、缩放和新手提示，默认外观设为「跟随系统 · 曜石金」。旧版偏好文件继续保留。
+- Follow Windows app mode by default or select Light or Dark. Preview six palettes or a custom hex color, then apply it to the editor and companion dashboard.
+- The first upgrade keeps language, zoom and onboarding settings. Appearance starts in System mode with Graphite Gold. The previous preferences file stays intact.
 
 ## 4.3.1
 

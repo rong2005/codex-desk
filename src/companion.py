@@ -18,7 +18,7 @@ RUN_NAME = "CodexDeskCompanion"
 STORE = Path(os.getenv("LOCALAPPDATA", str(Path.home()))) / "CodexDesk"
 PREFS = "companion-v4.json"
 # Keep a running 4.0 editor intact during upgrades. The pet and watcher remain singletons.
-EDITOR_ROLE = "main_4_3_1"
+EDITOR_ROLE = "main_4_4"
 NO_WINDOW = getattr(subprocess, "CREATE_NO_WINDOW", 0)
 kernel = ct.WinDLL("kernel32", use_last_error=True)
 
@@ -291,14 +291,10 @@ def portrait():
     return "data:image/png;base64," + b64encode(image).decode("ascii")
 
 
-def ui_prefs():
-    d = json_read(STORE / "ui-v3.json", {})
-    if not isinstance(d, dict):
-        d = {}
-    return {
-        "lang": "en" if d.get("lang") == "en" else "zh",
-        "theme": "dark" if d.get("theme") == "dark" else "light",
-    }
+def ui_prefs(store=STORE):
+    from appearance import appearance, load_settings
+
+    return appearance(load_settings(store))
 
 
 def activate_on_start():

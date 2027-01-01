@@ -1,5 +1,5 @@
 'use strict'
-let prefs={lang:'zh',theme:'light',zoom:100,hint:true}
+let prefs={lang:'zh',theme:'system',palette:'gold',customColor:'#AC7745',zoom:100,hint:true}
 const ENGLISH=()=>prefs.lang==='en'
 const T=(zh,en)=>ENGLISH()?en:zh
 // Localized diagnostics returned by the Python configuration layer.

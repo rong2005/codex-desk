@@ -2,6 +2,16 @@
 
 [简体中文](../README.md) · [English](../README.en.md)
 
+## 4.4.0
+
+在 Windows 深色环境中验证了 EXE 的跟随系统、浅色和深色三种模式。系统切换由隔离测试模拟，包括应用模式和任务栏模式不一致的情况。未修改本机 Windows 主题。测试覆盖配色预览、取消、恢复默认、手动覆盖、旧版迁移、自选色输入校验、重启后读回、未保存的项目草稿和桌宠看板。
+
+- 6 套预设与 8 个自选色样本 × 2 种模式 × 15 组文字与背景搭配，共 420 项对比度检查。抽查的文字和按钮对比度均高于 4.5∶1。
+- 8 组窗口尺寸 × 2 种语言 × 6 档缩放 × 7 个页面，共 672 组布局检查。
+- 22 项配置和 11 项桌宠逻辑测试通过，14 组编辑流程及中英文会话面板检查通过。
+
+Verified the packaged app on Windows in dark mode. Tests simulated Windows mode changes and different app and taskbar preferences without changing the host theme. Coverage includes preview and cancel, reset, fixed modes, migration, custom input validation, persistence, unsaved project drafts and the pet dashboard. All 420 sampled contrast checks and 672 main-window layout checks passed.
+
 ## 4.3.1
 
 已核对 EXE 内的 10 个图标尺寸，从 16 到 256 像素。中英文主界面与桌宠窗口均通过原生自检。576 组主界面布局和 16 组看板布局通过检查。

@@ -95,6 +95,9 @@ def demo(lang="zh"):
 
 def check_panel(browser, lang):
     data = demo(lang)
+    data["ui"].update(
+        palette="garnet" if lang == "zh" else "silver", theme="dark" if lang == "zh" else "light"
+    )
     log = []
     errors = []
 

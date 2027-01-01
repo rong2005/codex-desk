@@ -63,13 +63,13 @@ function modal(type,name,body,foot='',closable=true){
  if(!dlg.open)dlg.showModal()
 }
 function failed(e){modal('error',T('操作未完成','Action not completed'),msg(e.message||String(e),'error'),btn('close',T('知道了','Got it'),'','primary'))}
-const close=()=>{if(dlg.open)dlg.close();dialogType=''}
+const close=()=>{if(dialogType==='appearance')Appearance.revert();if(dlg.open)dlg.close();dialogType=''}
 function scaleUI(){
  const w=innerWidth*100/prefs.zoom
  document.documentElement.lang=ENGLISH()?'en':'zh-CN'
  document.title=T('@@title-zh@@ @@version@@','@@title-en@@ @@version@@')
  document.documentElement.style.setProperty('--zoom',prefs.zoom/100)
- document.documentElement.classList.toggle('night',prefs.theme==='dark')
+ Appearance.render()
  $('desk').classList.toggle('narrow',w<1050);$('desk').classList.toggle('mini',w<868)
  if(w>=868)$('desk').classList.remove('showSide')
 }
@@ -109,10 +109,10 @@ function shortPath(text){
  return [parts[0],'…',...parts.slice(-3)].join(String.fromCharCode(92))
 }
 function header(){
- const name=title(entry),hist=T('备份记录','Backups'),scale=T('显示大小','Display size'),dark=prefs.theme==='dark'
+ const name=title(entry),hist=T('备份记录','Backups'),scale=T('显示大小','Display size')
  $('heading').innerHTML=`<div class="identity"><div class="titles">${ico('drawer','folder',T('切换项目','Switch project'))}<h1 title="${esc(name)}">${esc(name)}</h1>${chip(global()?T('全局默认','User defaults'):entry.file?T('项目配置','Project'):T('沿用默认','Inherited'))}</div><button class="path" data-act="folder" title="${esc(entry.config)}">${I('folder',15)}<span>${esc(shortPath(entry.config))}</span>${I('right',13)}</button></div>
  <div class="toolbar"><div class="langswitch" role="group" aria-label="Language / 语言"><button data-act="lang" data-lang="zh" aria-pressed="${!ENGLISH()}" class="${!ENGLISH()?'chosen':''}">中文</button><button data-act="lang" data-lang="en" aria-pressed="${ENGLISH()}" class="${ENGLISH()?'chosen':''}">EN</button></div>
- <button data-act="size" class="sizeBtn" ${tip(scale)}>${I('text',17)}<span class="rate">${prefs.zoom}%</span></button>${ico('theme',dark?'sun':'moon2',dark?T('切换浅色','Use light theme'):T('切换深色','Use dark theme'))}${btn('history',hist,'clock','btn smallBtn',tip(T('查看当前目录的备份，恢复前可先对比差异。','View backups for this folder and compare changes before restoring.'))+' '+dis(!cur))}</div>`
+ <button data-act="size" class="sizeBtn" ${tip(scale)}>${I('text',17)}<span class="rate">${prefs.zoom}%</span></button>${Appearance.button()}${btn('history',hist,'clock','btn smallBtn',tip(T('查看当前目录的备份，恢复前可先对比差异。','View backups for this folder and compare changes before restoring.'))+' '+dis(!cur))}</div>`
  const a=(k,n,i)=>`<button class="tab ${tab===k?'active':''}" data-act="tab" data-tab="${k}">${I(i)}${n}${k==='review'&&(data.notes.length||cur?.notes.length)?'<span class="badgeDot"></span>':''}</button>`
  $('tabs').innerHTML=cur?a('model',T('模型与并发','Models & limits'),'sliders2')+a('files',T('权限与文件','Access & files'),'shield')+a('review',T('配置检查','Inspect'),'checkfile')+btn('folder',T('打开目录','Open folder'),'open','tab right',tip(T('打开目录','Open folder'))):''
 }
@@ -302,7 +302,8 @@ function help(){
  ['2',T('选预设，或自己调整','Choose a preset or adjust controls'),T('先试「日常协作」，最多同时用 4 个子代理。回到主界面后，还能单独调整模型、推理强度和权限。','Try Everyday first. The slider sets an upper limit. Model, effort and permissions remain independent.')],
  ['3',T('看清差异再保存','Review before saving'),T('点「预览并保存」，对照每个文件的原值和新值。确认后助手会先备份再保存。想撤回时，点右上角「备份记录」。','Review the affected files and values. A backup is created before writing. Use Backups to undo a save.')],
  ['4',T('回到 Codex 新建对话','Start a new Codex chat'),T('Codex 只读取已信任项目的配置。改过启动检查，还要到 /hooks 审核。旧对话可能继续用原设置。','Make sure Codex trusts the project. Review changed hooks with /hooks. Existing chats may retain their settings.')],
- ['5',T('想随时看进度？打开桌宠','Check progress from the desktop'),T('点左下角「桌宠与启动」，勾选「显示桌宠」并保存。把鼠标移到白龙娘身上，就能看各个对话的进度和用量。','Choose Pet & startup, turn on Show desktop pet and save. Hover over the dragon to check each conversation and its usage.')]
+ ['5',T('想随时看进度？打开桌宠','Check progress from the desktop'),T('点左下角「桌宠与启动」，勾选「显示桌宠」并保存。把鼠标移到白龙娘身上，就能看各个对话的进度和用量。','Choose Pet & startup, turn on Show desktop pet and save. Hover over the dragon to check each conversation and its usage.')],
+ ['6',T('调整外观和字号','Adjust colors and text size'),T('点右上角「外观」选配色。默认跟随 Windows，也可以固定浅色或深色。旁边的百分比可以调大文字和控件。','Open Appearance to pick a palette. Follow Windows or choose Light or Dark. Use the percentage button to resize text and controls.')]
  ]
  modal('help',T('新手指南','Quick start guide'),`<div class="steps">${s.map(([n,h,p])=>`<div><div class="stepno">${n}</div><div><h3>${h}</h3><p>${p}</p></div></div>`).join('')}</div><div class="pathBox">${T('快捷键','Shortcuts')}<small>Ctrl + F　${T('查找','Find')}　 ·　 Ctrl + S　${T('预览','Review')}　 ·　 F5　${T('扫描','Refresh')}</small><small>Ctrl + / −　${T('界面缩放','Zoom')}　 ·　 Ctrl + 0　${T('还原','Reset')}</small></div><p class="note">${T('扫描和保存都在本机完成，不会向模型发送任务。','Scanning and saving happen locally and do not start model tasks.')}</p>`,(prefs.hint?'':btn('showHint',T('显示步骤提示','Show steps'),'guides','ghost'))+backBtn()+btn('helpPreset',T('看看预设','See presets'),'arrow','primary',dis(!cur)))
 }
@@ -454,7 +455,7 @@ async function action(b){
  switch(a){
  case 'drawer':$('desk').classList.add('showSide');break
  case 'hideSide':$('desk').classList.remove('showSide');break
- case 'theme':prefs.theme=prefs.theme==='dark'?'light':'dark';prefsSave();header();break
+ case 'theme':Appearance.open();break
  case 'lang':if(prefs.lang!==b.dataset.lang){
     prefs.lang=b.dataset.lang;prefsSave();$('toast').classList.remove('show');sidebar();content()
  }break
@@ -514,20 +515,20 @@ document.addEventListener('keydown',e=>{
  const k=e.key.toLowerCase()
  if(k==='escape'&& !dlg.open)$('desk').classList.remove('showSide')
  if(k==='f5'||(e.ctrlKey&&k==='r')){e.preventDefault();if(!dlg.open)action({dataset:{act:'scan'}}).catch(failed);return}
- if(!e.ctrlKey)return
+ if(!e.ctrlKey||dialogType==='appearance')return
  if(k==='s'){e.preventDefault();if(!dlg.open&&count())preview().catch(failed)}
  if(!dlg.open&&k==='f'){e.preventDefault();if($('desk').classList.contains('mini'))$('desk').classList.add('showSide');$('search')?.focus();$('search')?.select()}
  if(['=','+','-','0'].includes(k)&&entry){
     e.preventDefault();if(k==='0')setSize(100);else adjustSize(k==='-'?-1:1)
  }
 })
-dlg.addEventListener('cancel',e=>{if(op)e.preventDefault();else dialogType=''})
+dlg.addEventListener('cancel',e=>{if(op)e.preventDefault();else{if(dialogType==='appearance')Appearance.revert();dialogType=''}})
 window.addEventListener('dragover',e=>e.preventDefault())
 window.addEventListener('drop',e=>e.preventDefault())
 window.addEventListener('resize',scaleUI)
 let lastWheel=0
 window.addEventListener('wheel',e=>{
- if(!e.ctrlKey||!entry)return
+ if(!e.ctrlKey||!entry||dialogType==='appearance')return
  e.preventDefault()
  if(Date.now()-lastWheel>145){adjustSize(e.deltaY<0?1:-1);lastWheel=Date.now()}
 },{passive:false})
@@ -536,6 +537,7 @@ async function init(){
  boot=true
  try{
     prefs=await call('prefs')
+    Appearance.watch()
     scaleUI()
     await scan()
  }catch(e){failed(e)}

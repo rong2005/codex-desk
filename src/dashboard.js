@@ -21,7 +21,7 @@ async function call(a,data={}){
  return r.value
 }
 function panelChrome(){
- document.documentElement.classList.toggle('night',view.ui?.theme==='dark')
+ DeskTheme.render(view.ui||{},view.ui?.windowsMode)
  document.documentElement.lang=en?'en':'zh-CN'
  $('badge').innerHTML='<img src="@@brand-icon@@" width="43" height="43" alt="">'
  $('title').textContent=T('Codex 会话看板','Codex conversations')
@@ -161,7 +161,7 @@ async function sync(){
  try{
    const next=await call('sync')
    if(!next)return
-   const change=!view||view.ui?.lang!==next.ui?.lang||view.ui?.theme!==next.ui?.theme
+   const change=!view||JSON.stringify(view.ui)!==JSON.stringify(next.ui)
    view=next;en=view.ui?.lang==='en'
    if(change)panelChrome()
    draw()

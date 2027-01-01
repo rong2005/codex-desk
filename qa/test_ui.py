@@ -136,6 +136,10 @@ def go():
         click("close")
     check("Bilingual onboarding, help, all four presets and delegation prompt")
     click("theme")
+    modal("appearance")
+    loc('[data-ui-mode="dark"]').click()
+    loc("#applyAppearance").click()
+    wait(page, "!dlg.open && !op")
     click("size")
     modal("size")
     english()
@@ -147,6 +151,10 @@ def go():
     assert stored["zoom"] == 110 and stored["lang"] == "en" and stored["theme"] == "dark", stored
     page.keyboard.press("Control+0")
     click("theme")
+    modal("appearance")
+    loc('[data-ui-mode="light"]').click()
+    loc("#applyAppearance").click()
+    wait(page, "!dlg.open && !op")
     click("hideHint")
     assert page.locator(".starter").count() == 0
     check("Saved theme, language, display size and onboarding preference")

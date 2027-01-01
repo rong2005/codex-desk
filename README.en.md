@@ -1,5 +1,5 @@
 <p align="center">
-  <a href="README.md">简体中文</a>　·　<strong>English</strong>　·　<a href="https://rong2005.github.io/codex-desk/en/">Website</a>　·　<a href="https://rong2005.github.io/codex-desk/en/#limits">Try the calculator</a>　·　<a href="https://github.com/rong2005/codex-desk/releases/tag/v4.3.1">All downloads</a>
+  <a href="README.md">简体中文</a>　·　<strong>English</strong>　·　<a href="https://rong2005.github.io/codex-desk/en/">Website</a>　·　<a href="https://rong2005.github.io/codex-desk/en/#limits">Try the calculator</a>　·　<a href="https://github.com/rong2005/codex-desk/releases/tag/v4.4.0">All downloads</a>
 </p>
 
 <p align="center">
@@ -7,14 +7,24 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/rong2005/codex-desk/releases/download/v4.3.1/Codex-Config-Manager-4.3.1-Windows-x64.exe"><img src="docs/brand/exe-en.png" width="336" alt="Download for Windows · EXE"></a>&nbsp;&nbsp;<a href="https://github.com/rong2005/codex-desk/releases/download/v4.3.1/Codex-Config-Manager-4.3.1-Windows-x64.zip"><img src="docs/brand/zip-en.png" width="226" alt="Download portable ZIP for Windows x64"></a>
+  <a href="https://github.com/rong2005/codex-desk/releases/download/v4.4.0/Codex-Config-Manager-4.4.0-Windows-x64.exe"><img src="docs/brand/exe-en.png" width="336" alt="Download for Windows · EXE"></a>&nbsp;&nbsp;<a href="https://github.com/rong2005/codex-desk/releases/download/v4.4.0/Codex-Config-Manager-4.4.0-Windows-x64.zip"><img src="docs/brand/zip-en.png" width="226" alt="Download portable ZIP for Windows x64"></a>
 </p>
 
 <p align="center">
-  <a href="https://github.com/rong2005/codex-desk/releases/tag/v4.3.1"><img src="docs/brand/v4.svg" width="93" alt="v4.3.1"></a> <a href="https://github.com/rong2005/codex-desk/releases/tag/v4.3.1"><img src="docs/brand/badge-win.png" width="140" alt="Windows x64"></a> <a href="docs/BUILD.en.md"><img src="docs/brand/badge-py.png" width="130" alt="Python 3.12"></a> <a href="LICENSE"><img src="docs/brand/badge-mit.png" width="78" alt="MIT"></a> <a href="README.md"><img src="docs/brand/badge-lang.png" width="108" alt="中文 / English"></a>
+  <a href="https://github.com/rong2005/codex-desk/releases/tag/v4.4.0"><img src="docs/brand/v4.svg" width="93" alt="v4.4.0"></a> <a href="https://github.com/rong2005/codex-desk/releases/tag/v4.4.0"><img src="docs/brand/badge-win.png" width="140" alt="Windows x64"></a> <a href="docs/BUILD.en.md"><img src="docs/brand/badge-py.png" width="130" alt="Python 3.12"></a> <a href="LICENSE"><img src="docs/brand/badge-mit.png" width="78" alt="MIT"></a> <a href="README.md"><img src="docs/brand/badge-lang.png" width="108" alt="中文 / English"></a>
 </p>
 
 **Codex Config Manager** lets you choose models, subagent limits and file access per project on Windows. Review changes before saving, restore a backup, or hover over the pet to check active chats. Previously called Codex Desk. Your saved projects and backups still work.
+
+## Choose your app colors
+
+Open **Appearance** in the top right. **System** follows the Windows app mode, or choose **Light** or **Dark** to keep it fixed. The editor, dialogs and pet dashboard share the palette. Preview a change, then choose **Apply** to keep it. Escape cancels the preview.
+
+Choose Graphite Gold, Titanium, Walnut, Terracotta, Garnet or Dusty Rose. You can also pick a custom color or enter six hex digits. Button and text colors adapt for readability.
+
+[![Appearance controls and color previews](docs/images/appearance-en.png)](docs/images/palettes-en.png)
+
+[Compare light and dark palettes](docs/images/palettes-en.png) · [Dark workspace](docs/images/desk-en.png) · [Pet dashboard](docs/images/dashboard-en.png)
 
 ## Desktop pet and conversation dashboard
 
@@ -51,7 +61,7 @@ Choose **32 × Ultra** to set a limit of **32 concurrent Ultra subagents**, then
 
 ## Get started
 
-1. Download **Codex-Config-Manager-4.3.1-Windows-x64.exe** from [Releases](https://github.com/rong2005/codex-desk/releases/latest), or choose the Windows ZIP for the app, instructions and third-party notices. The executable bundles Python. It requires Windows 10/11 x64 and the Microsoft Edge WebView2 Runtime.
+1. Download **Codex-Config-Manager-4.4.0-Windows-x64.exe** from [Releases](https://github.com/rong2005/codex-desk/releases/latest), or choose the Windows ZIP for the app, instructions and third-party notices. The executable bundles Python. It requires Windows 10/11 x64 and the Microsoft Edge WebView2 Runtime.
 2. Switch to **EN** at the top right. Select a project in the sidebar and check the path below its name. Choose **Global settings** for defaults shared by projects without their own overrides.
 3. Pick a preset or adjust the primary and subagent settings separately. Choose **Review & save**, check the files and values, then confirm. Opening the app, switching languages and selecting presets leave your Codex files unchanged.
 4. Start a new Codex chat in the project. If you changed a pinned hook, review and trust it in Codex using `/hooks`. Existing sessions may retain earlier settings.

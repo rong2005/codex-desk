@@ -18,11 +18,13 @@ from session_control import SettingError, perform
 BASE = Path(__file__).resolve().parent
 
 
-def markup():
+def markup(prefs=None):
+    from appearance import prepare
+
     html = (BASE / "dashboard.html").read_text("utf8")
-    for k in ("icons.js", "dashboard.js", "dashboard.css", "stage.js", "motion.js"):
+    for k in ("theme.js", "icons.js", "dashboard.js", "dashboard.css", "stage.js", "motion.js"):
         html = html.replace("@@" + k + "@@", (BASE / k).read_text("utf8"))
-    return branded(html)
+    return branded(prepare(html, prefs))
 
 
 def fixture():
@@ -368,7 +370,7 @@ def run(check=False):
 
     win = webview.create_window(
         TITLE_EN + " · Conversations",
-        html=markup(),
+        html=markup(br.ui),
         js_api=Endpoint(),
         width=456,
         height=620,
@@ -378,7 +380,9 @@ def run(check=False):
         easy_drag=False,
         on_top=True,
         hidden=True,
-        background_color="#f7f9fc",
+        background_color="#141310"
+        if (br.ui.get("windowsMode") if br.ui.get("theme") == "system" else br.ui.get("theme")) == "dark"
+        else "#F5F3EE",
         zoomable=False,
         text_select=False,
     )

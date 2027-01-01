@@ -1,9 +1,8 @@
-from tests import *
-from playwright.sync_api import sync_playwright
-from contextlib import contextmanager
-from unittest import mock
-import time
 from types import SimpleNamespace
+from unittest import mock
+
+from playwright.sync_api import sync_playwright
+from tests import *
 
 qa = app / "qa"
 
@@ -75,7 +74,7 @@ class Suite:
 def examine(page):
     return page.evaluate("""()=>{
     const a=[]
-    for(let s of ['#desk','#viewport','#content','.panel','dialog[open] .modalBody','#heading','#foot','#sidebottom','#tabs','#brand','.brandName','.captionText','.role','.petHero','.modelIntro','.setting','.grid','.sectionHead','.modalTitle','.modalFoot','.hero .row','.primary','.langswitch','.rulerow','.sizeList','.historyRow']){
+    for(let s of ['#desk','#viewport','#content','.panel','dialog[open] .modalBody','#heading','#foot','#sidebottom','#tabs','#brand','.brandName','.captionText','.role','.petHero','.modelIntro','.setting','.appearanceBtn','.modeStrip','.schemeGrid','.scheme','.schemeCaption','.modeTile','#customBox','.pickPair','.grid','.sectionHead','.modalTitle','.modalFoot','.hero .row','.primary','.langswitch','.rulerow','.sizeList','.historyRow']){
       for(let el of document.querySelectorAll(s)){
        if(el.clientWidth>0 && el.scrollWidth>el.clientWidth+3)a.push([s,el.scrollWidth,el.clientWidth])
       }
@@ -126,10 +125,15 @@ def run():
                         or (w == 1920 and lang == "zh")
                     ):
                         page.screenshot(path=qa / f"{lang}-{w}.png")
-                    for section in ["model", "files", "review", "help", "presets", "size"]:
+                    for section in ["model", "files", "review", "help", "presets", "size", "appearance"]:
                         if section not in ["model", "files", "review"]:
                             page.evaluate(
-                                {"help": "help()", "presets": "presets()", "size": "zoomBox()"}[section]
+                                {
+                                    "help": "help()",
+                                    "presets": "presets()",
+                                    "size": "zoomBox()",
+                                    "appearance": "Appearance.open()",
+                                }[section]
                             )
                         else:
                             page.evaluate("(k)=>{tab=k;content(true)}", section)
@@ -145,8 +149,8 @@ def run():
             sizes=sizes,
             lang=2,
             zooms=6,
-            screens=6,
-            checks=len(sizes) * 72,
+            screens=7,
+            checks=len(sizes) * 84,
             overflows=errors,
             js=suite.errors,
         )

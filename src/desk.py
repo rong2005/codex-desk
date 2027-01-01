@@ -9,7 +9,9 @@ import time
 import traceback
 from pathlib import Path
 
-from center import ASSETS, Center, atomic, json_read, safe, safe_err
+import appearance
+from appearance import options
+from center import ASSETS, Center, atomic, safe, safe_err
 from product import APP, APP_ID, EN_TITLE, branded
 
 
@@ -35,17 +37,6 @@ def dpi_kind():
         return False
 
 
-def options(d):
-    if not isinstance(d, dict):
-        d = {}
-    return dict(
-        lang="en" if d.get("lang") == "en" else "zh",
-        theme="dark" if d.get("theme") == "dark" else "light",
-        zoom=d.get("zoom") if d.get("zoom") in (90, 100, 110, 125, 140, 150) else 100,
-        hint=d.get("hint", True) is not False,
-    )
-
-
 TEST = sys.argv[1:] == ["--self-check"]
 
 
@@ -63,8 +54,8 @@ class Bridge:
         self._core = core
         self._window = None
         self._busy = False
-        self._prefs = core.store / "ui-v3.json"
-        self._options = options(json_read(self._prefs, {}))
+        self._prefs = core.store / appearance.PREFS_FILE
+        self._options = appearance.load_settings(core.store)
         self._seq = 0
         self._changed = 0
 
@@ -82,8 +73,14 @@ class Bridge:
                 "display",
                 "petPrefs",
                 "portrait",
+                "windowsTheme",
+                "titleTheme",
             ):
                 raise ValueError("自检仅允许读取。")
+            if action == "windowsTheme":
+                return dict(ok=True, value=appearance.windows_mode())
+            if action == "titleTheme":
+                return dict(ok=True, value=appearance.dark_title(self._window, a.get("dark") is True))
             if action == "prefs":
                 return dict(ok=True, value=self._options)
             if action == "progress":
@@ -179,9 +176,12 @@ class Bridge:
         return True
 
 
-def markup():
+def markup(prefs=None):
     s = (ASSETS / "index.html").read_text("utf8")
     for k in [
+        "theme.js",
+        "appearance.js",
+        "appearance.css",
         "style.css",
         "icons.js",
         "strings.js",
@@ -191,7 +191,7 @@ def markup():
         "pet_settings.js",
     ]:
         s = s.replace("@@" + k + "@@", (ASSETS / k).read_text("utf8"))
-    return branded(s)
+    return branded(appearance.prepare(s, prefs))
 
 
 def main():
@@ -269,20 +269,23 @@ def main():
         h = max(520, min(h, int((r.bottom - r.top) / scale) - 22))
     except Exception:
         pass
+    theme = br._options["theme"]
+    dark = (appearance.windows_mode() if theme == "system" else theme) == "dark"
     win = webview.create_window(
         EN_TITLE if br._options["lang"] == "en" else APP,
-        html=markup(),
+        html=markup(br._options),
         js_api=br,
         width=w,
         height=h,
         min_size=(710, 510),
         hidden=TEST,
-        background_color="#F7F8FA",
+        background_color="#141310" if dark else "#F5F3EE",
         text_select=True,
         zoomable=False,
     )
     br._window = win
     win.events.closing += br._closing
+    win.events.before_show += lambda: appearance.dark_title(win, dark)
     options = dict(
         gui="edgechromium",
         debug=False,
@@ -301,6 +304,25 @@ def main():
                 if ui and ui.get("slider") == "32" and ui.get("bridge") and ui.get("loaded", 0) > 0:
                     ui["state"] = "ok"
                     ui["dpiV2"] = dpi_kind()
+                    ui["windowsMode"] = appearance.windows_mode()
+                    ui["appearance"] = win.evaluate_js(
+                        "({mode:prefs.theme,active:document.documentElement.dataset.mode,palette:prefs.palette})"
+                    )
+                    win.evaluate_js("document.querySelector('[data-act=theme]').click()")
+                    ui["palettes"] = win.evaluate_js(
+                        "document.querySelectorAll('[data-palette-key]').length"
+                    )
+                    for mode in ("dark", "light", "system"):
+                        win.evaluate_js("document.querySelector('[data-ui-mode=" + mode + "]').click()")
+                        ui["preview_" + mode] = win.evaluate_js("document.documentElement.dataset.mode")
+                    win.evaluate_js("document.getElementById('appearanceCancel').click()")
+                    if (
+                        ui["palettes"] != 6
+                        or ui["preview_dark"] != "dark"
+                        or ui["preview_light"] != "light"
+                        or (ui["windowsMode"] and ui["preview_system"] != ui["windowsMode"])
+                    ):
+                        ui["state"] = "error"
                     ui["icon"] = win.evaluate_js('document.querySelector("#brand img")?.naturalWidth')
                     if not ui["icon"]:
                         ui["state"] = "error"
