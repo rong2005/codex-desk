@@ -1,6 +1,6 @@
 # Codex 配置台 · Codex Desk
 
-**简体中文**　|　[English](README.en.md)　|　[下载 Windows 版](https://github.com/rong2005/codex-desk/releases/latest)　|　[构建与测试](docs/BUILD.zh-CN.md)
+**简体中文**　|　[English](README.en.md)　|　[下载 Windows 版](https://github.com/rong2005/codex-desk/releases/latest)　|　[构建与测试](docs/BUILD.zh-CN.md)　|　[MIT 许可证](LICENSE)
 
 在 Windows 上集中管理 Codex 的全局和项目配置。选中一个目录，就能查看模型、上下文和子代理设置来自哪里，预览改动，再决定是否写入。
 
@@ -76,3 +76,7 @@ py -3.12 -m venv .venv
 ```
 
 [中文构建与测试说明](docs/BUILD.zh-CN.md) · [双语验证报告](docs/QA.md) · [版本记录](CHANGELOG.md) · [第三方许可](src/THIRD_PARTY.txt)
+
+## 许可证
+
+Codex 配置台的原创代码采用 [MIT 许可证](LICENSE)。使用、修改和分发时，请在软件副本或重要部分中保留版权声明和许可声明。第三方组件沿用各自的[许可条款](src/THIRD_PARTY.txt)。

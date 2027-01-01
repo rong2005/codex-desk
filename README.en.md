@@ -1,6 +1,6 @@
 # Codex Desk · Codex 配置台
 
-[简体中文](README.md)　|　**English**　|　[Download for Windows](https://github.com/rong2005/codex-desk/releases/latest)　|　[Build and test](docs/BUILD.en.md)
+[简体中文](README.md)　|　**English**　|　[Download for Windows](https://github.com/rong2005/codex-desk/releases/latest)　|　[Build and test](docs/BUILD.en.md)　|　[MIT License](LICENSE)
 
 Manage global and per-project Codex settings on Windows. Select a folder to see where each setting comes from, preview changes, and restore a previous version if needed.
 
@@ -74,3 +74,7 @@ py -3.12 -m venv .venv
 ```
 
 [Build and test](docs/BUILD.en.md) · [Bilingual verification report](docs/QA.md) · [Release notes](CHANGELOG.md) · [Third-party notices](src/THIRD_PARTY.txt)
+
+## License
+
+The original code in Codex Desk is available under the [MIT License](LICENSE). Include the copyright and permission notices in copies or substantial portions of the software. Third-party components retain their [respective licenses](src/THIRD_PARTY.txt).
