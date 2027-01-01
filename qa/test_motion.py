@@ -52,7 +52,7 @@ CHECK = r"""() => {
        let dist=Math.max(...['lx','ly','rx','ry','x','y','tilt'].map(k=>Math.abs(p[k]-v[k])))
        if(dist>maxJump.value)Object.assign(maxJump,{value:dist,from,to,j})
        v=p
-       if(j%8===3){scene.draw(canvas,t);image(from+'-'+to,t)}
+       scene.draw(canvas,t);image(from+'-'+to,t)
     }
     if(delta(v,targets(to,3.72,1.6))>.0001)issues.push(['target',from,to])
     scene.cue(from,4.01)
@@ -80,13 +80,34 @@ CHECK = r"""() => {
  Dragon.blink=false
  let closed=targets('stand',1.42,1.42)
  if(closed.left!==0||closed.right!==0||targets('stand',1.9,1.9).left!==1)issues.push('blink')
- let t1=targets('type',.08,.08),t2=targets('type',.24,.24)
- if(!(t1.ly>t2.ly+15&&t2.ry>t1.ry+15))issues.push('typing')
- for(const k of ['nap','curl','flop']){
-   let a=targets(k,1.1,1.1),b=targets(k,3.3,3.3)
-   if(a.left||b.right||Math.abs(a.breathe-b.breathe)<11)issues.push(['sleep',k])
+ // Measure a full typing cycle. Fingertips actuate independently of the head.
+ const {neck,keys,wingAngles,screen,hinge,tailPoints}=Dragon.geometry
+ const range=a=>Math.max(...a)-Math.min(...a)
+ let heads=[],wrists=[],rolls=[],strokes=0,idle=0,prev=0,wings=[],restWings=[],tip=[],restTip=[],lengths=[]
+ for(let n=0;n<720;n++){
+   const t=n/60,s=targets('type',t,t),h=neck(s),sleep=targets('curl',t,t)
+   heads.push(h.x);rolls.push(h.roll);wrists.push(s.ly)
+   const press=Math.max(...[s.l0,s.l1,s.l2,s.r0,s.r1,s.r2])
+   if(press>.5&&prev<=.5)strokes++
+   if(!press)idle++
+   prev=press
+   wings.push(wingAngles(s,t,1).tip)
+   restWings.push(wingAngles(sleep,t,1).tip)
+   const points=tailPoints(s,t)
+   tip.push(points[32][1]);restTip.push(tailPoints(sleep,t)[32][1])
+   lengths.push(points.slice(1).reduce((len,[x,y],i)=>len+Math.hypot(x-points[i][0],y-points[i][1]),0))
  }
- return {samples,pairs:pairs.length,changed,maxJump,clipped:crops.length,crops:crops.slice(0,12),issues:issues.slice(0,10)}
+ const measured={strokes,idle,headTravel:range(heads),rollDegrees:range(rolls)*180/Math.PI,wrist:range(wrists),
+  wing:range(wings),sleepWing:range(restWings),tail:range(tip),sleepTail:range(restTip),extension:range(lengths)}
+ if(!(strokes>=30&&strokes<=52&&idle>110&&range(wrists)<3.4&&range(wrists)>1.4))issues.push('typing')
+ if(range(heads)>1.7||range(rolls)>.025||Math.abs(hinge.x-256)>.001)issues.push('head or laptop alignment')
+ if(range(restWings)>.36*range(wings)||range(restTip)>.4*range(tip)||range(lengths)>.00001)issues.push('secondary motion')
+ if(!(screen(0).width<screen(1).width&&screen(.46).height>screen(1).height))issues.push('hinge')
+ for(const k of ['nap','curl','flop']){
+   const y=Array.from({length:152},(_,j)=>targets(k,j/30,j/30).breathe)
+   if(range(y)<9||range(y)>11)issues.push(['sleep',k])
+ }
+ return {samples,measured,pairs:pairs.length,changed,maxJump,clipped:crops.length,crops:crops.slice(0,12),issues:issues.slice(0,10)}
 }"""
 
 

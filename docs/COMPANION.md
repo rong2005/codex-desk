@@ -1,6 +1,6 @@
 # GPT 娘桌宠 · Desktop companion
 
-[中文首页](../README.md) · [English home](../README.en.md) · [English guide](#english) · [Windows x64](https://github.com/rong2005/codex-desk/releases/tag/v4.1.0)
+[中文首页](../README.md) · [English home](../README.en.md) · [English guide](#english) · [Windows x64](https://github.com/rong2005/codex-desk/releases/tag/v4.1.1)
 
 ## 简体中文
 
@@ -28,7 +28,7 @@
 
 ### 从 4.0 升级
 
-在旧版关闭显示和跟随，保存后退出旧版。将 4.1 放在固定目录，打开「桌宠与启动」重新启用。程序会记住原来的桌宠位置。
+在旧版关闭显示和跟随，保存后退出旧版。将 4.1.1 放在固定目录，打开「桌宠与启动」重新启用。程序会记住原来的桌宠位置。
 
 ### 看板和权限
 
@@ -67,7 +67,7 @@ Idle time begins when the pet opens or all tasks finish. The pet uses the earlie
 
 ### Upgrading from 4.0
 
-Turn off both options in the old app, save and exit. Put the new EXE in a permanent folder. Re-enable both options in 4.1. The position is preserved.
+Turn off both options in the old app, save and exit. Put the new EXE in a permanent folder. Re-enable both options in 4.1.1. The position is preserved.
 
 ### Conversations and approvals
 

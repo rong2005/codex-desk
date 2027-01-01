@@ -19,7 +19,7 @@ section{display:flex;flex-direction:column;justify-content:center;min-width:0;pa
 </head><body>
 <img id="dragonPortrait" src="./images/portrait.png" alt="" hidden>
 <main>
-<header><div class="group"><b>✦</b> Codex Desk <span>4.1.0</span></div><button id="lang">English</button></header>
+<header><div class="group"><b>✦</b> Codex Desk <span>4.1.1</span></div><button id="lang">English</button></header>
 <article>
 <section id="scene"><div id="badge"></div><div id="ring"><canvas width="800" height="800" id="pet"></canvas></div><h2 id="current"></h2><p id="desc"></p></section>
 <section><div class="row"><h1 id="title"></h1><button id="tour"></button></div><div id="list"></div><div class="row ctrl"><button id="pause"></button><label style="font-size:13px"><input id="eyes" type="checkbox"><span id="eyeText"></span></label><div class="rate"><button>0.5×</button><button class="on">1×</button><button>1.5×</button></div></div></section>
@@ -93,11 +93,106 @@ window.Dragon = (() => {
     let d = min(...[1.42, 4.89, 5.23, 9.18].map((v) => abs(f - v)))
     return ease((d - 0.022) / 0.102)
   }
-  // Stay on a continuous clock for the wings, hair and tail. Only gestures restart at a cue.
+  // Minimum jerk paths start and finish with zero velocity and acceleration.
+  const glide = (x) => ((x = clamp(x)), x * x * x * (10 + x * (6 * x - 15)))
+  const cycle = (t, period) => ((t % period) + period) % period
+  function gesture(t, start, rise, hold, fall) {
+    return glide((t - start) / rise) - glide((t - start - rise - hold) / fall)
+  }
+  function breath(t) {
+    const u = cycle(t + 0.11 * wave(t, 13.1), 4.38)
+    return 2 * gesture(u, 0, 1.83, 0.08, 2.34) - 1
+  }
+  // Bursts of keystrokes with separate contact, release, and thinking intervals.
+  // Sign chooses a hand. Magnitude chooses the finger (index through ring).
+  const rhythm = [
+    [0.02, -1],
+    [0.23, 2],
+    [0.39, -2],
+    [0.57, 1],
+    [0.86, 3],
+    [1.08, -1],
+    [1.24, 1],
+    [1.84, -2],
+    [2.03, 1],
+    [2.33, -1],
+    [2.57, -3],
+    [2.78, 2],
+    [3.02, -2],
+    [3.24, 1],
+    [3.61, 3],
+    [3.81, -1],
+    [4.1, 1],
+    [4.28, -2],
+    [4.54, 2],
+    [5.54, -1],
+    [5.81, 1],
+    [5.98, -3],
+    [6.16, 2],
+    [6.38, -2],
+    [6.63, 1],
+    [7.01, -1],
+    [7.59, 1],
+    [7.97, -1],
+    [8.18, 3],
+    [8.39, -3],
+    [8.56, 1],
+    [8.77, -1],
+    [9.51, 2],
+    [9.74, -1],
+    [9.99, 1],
+    [10.41, -2],
+    [10.6, 2],
+    [10.78, -1],
+  ]
+  function keys(a, slow = false) {
+    const at = cycle(a, slow ? 5.76 : 11.85),
+      l = [0, 0, 0],
+      r = [0, 0, 0]
+    const events = slow
+      ? [
+          [0.19, 1],
+          [0.69, 2],
+          [1.14, 1],
+          [2.25, 3],
+          [2.73, 1],
+          [3.42, 2],
+          [3.89, 1],
+          [4.58, 1],
+        ]
+      : rhythm
+    for (const [when, k] of events) {
+      if (when > at) break
+      if (at - when > 0.44) continue
+      const f = abs(k) - 1
+      const strength = slow
+        ? gesture(at, when, 0.111, 0.06, 0.19)
+        : gesture(at, when, 0.068 + 0.009 * f, 0.033, 0.118 + 0.008 * f)
+      const side = k > 0 ? r : l
+      side[f] = max(side[f], strength)
+    }
+    return { l0: l[0], l1: l[1], l2: l[2], r0: r[0], r1: r[1], r2: r[2], lk: max(...l), rk: max(...r) }
+  }
+  const hinge = { x: 256, y: 442 }
+  function screen(lid) {
+    const pitch = clamp(lid) * 1.805
+    return { height: 93 * cos(pitch) + 94 * sin(pitch), width: 103 - 9 * cos(pitch) + 2 * sin(pitch) }
+  }
+  // The neck is the joint between the chin and the collar. Neutral alignment
+  // compensates for the portrait's head tilt when facing the laptop.
+  function neck(s) {
+    const upright = 0.215 * s.laptop * (1 - 0.74 * s.shake)
+    const nod = s.tilt * 0.78
+    const arm = 74 * (1 - 0.9 * s.side - 0.8 * s.shake)
+    return {
+      roll: upright + nod,
+      x: 256 + s.x + arm * (sin(upright + nod) - sin(upright)),
+      y: 149 + 29 * s.sit + s.y + 15 * s.side + 12 * s.shake + arm * (cos(upright) - cos(upright + nod)),
+    }
+  }
   function targets(name, t, a) {
-    const hand = wave(t, 2.48),
-      b = wave(t, 3.15),
-      tap = TAU * a * 3.12
+    const hand = 0.68 * wave(t, 5.8) + 0.32 * wave(t, 9.7, -1.2),
+      b = breath(t)
     const gaze = wave(t, 6.7) * 2.2 + 1.5 * wave(t, 3.29)
     const s = {
       sit: 1,
@@ -105,7 +200,7 @@ window.Dragon = (() => {
       y: 0,
       tilt: 0,
       lean: 0,
-      breathe: 3.8 * b,
+      breathe: 2.5 * b,
       wing: 0,
       fold: 0,
       tail: 0,
@@ -129,10 +224,18 @@ window.Dragon = (() => {
       fingers: 0,
       lk: 0,
       rk: 0,
+      l0: 0,
+      l1: 0,
+      l2: 0,
+      r0: 0,
+      r1: 0,
+      r2: 0,
+      typing: 0,
       cup: 0,
       book: 0,
       laptop: 0,
       lid: 0,
+      grip: 0,
       read: 0,
       cushion: 0,
       hug: 0,
@@ -153,7 +256,7 @@ window.Dragon = (() => {
       patch({
         asleep: power,
         fold: 0.82 * power,
-        breathe: 7.7 * wave(t, 4.35) * power,
+        breathe: 5.4 * breath(t * 0.855) * power,
         left: 0,
         right: 0,
         happy: 0,
@@ -169,10 +272,10 @@ window.Dragon = (() => {
         sit: 0,
         gx: gaze + 5 * look - 2,
         gy: -1.5,
-        tilt: 0.046 * wave(t, 5.1),
-        x: 3 * wave(t, 4.75),
-        lean: 2 * hand,
-        lx: 248 + 2 * hand,
+        tilt: 0.009 * hand + 0.025 * gesture(cycle(t, 13), 5.2, 0.79, 1.3, 0.82),
+        x: 1.05 * wave(t, 8.6),
+        lean: 1.05 * hand,
+        lx: 248 + hand,
         ly: 309 + 1.9 * b,
         rx: 265 + hand,
         ry: 315 + 1.9 * b,
@@ -181,16 +284,16 @@ window.Dragon = (() => {
         wing: 1.15,
       })
     } else if (name === 'stretch') {
-      const r = ease(0.5 + 0.58 * wave(a, 3.65, -1.28))
+      const r = gesture(cycle(a, 5.9), 0.12, 1.35, 1.02, 1.44)
       patch({
         raise: r,
-        x: 5 * wave(t, 4),
+        x: 2 * hand,
         y: -11 * r,
-        tilt: 0.075 * hand,
-        lx: 123 - 15 * r,
-        ly: 224 - 113 * r + 6 * hand,
-        rx: 389 + 15 * r,
-        ry: 224 - 113 * r - 6 * hand,
+        tilt: 0.032 * hand,
+        lx: 137 - 12 * r,
+        ly: 224 - 89 * r + 3 * hand,
+        rx: 375 + 12 * r,
+        ry: 224 - 89 * r - 3 * hand,
         fist: 0.94,
         left: 1 - r,
         right: 1 - r,
@@ -201,11 +304,11 @@ window.Dragon = (() => {
         fan: 1,
       })
     } else if (name === 'tea') {
-      const sip = ease(0.55 + 0.78 * wave(a, 4.8, -1.68))
+      const sip = gesture(cycle(a, 9.65), 0.53, 1.56, 1.24, 1.61)
       patch({
         cup: 1,
         steam: 1,
-        tilt: -0.045 + 0.025 * hand,
+        tilt: 0.021 * sip + 0.007 * hand,
         y: 4 * sip,
         left: 1 - sip,
         right: 1 - sip,
@@ -226,8 +329,8 @@ window.Dragon = (() => {
       patch({
         book: 1,
         read: ease((r - 0.73) / 0.255),
-        tilt: -0.095 + 0.046 * hand,
-        x: -9,
+        tilt: -0.018 + 0.013 * hand,
+        x: -3,
         gy: 6,
         gx: -5 + 10 * (position < 0.86 ? position / 0.86 : 1 - ease((position - 0.86) / 0.14)),
         y: 9 + 1.9 * hand,
@@ -249,7 +352,7 @@ window.Dragon = (() => {
         smile: 0.03,
         blush: 0.64,
         y: -10 * v + 4,
-        tilt: -0.09 + 0.12 * v,
+        tilt: -0.038 + 0.063 * v,
         lx: 229 + 14 * v,
         ly: 300 - 66 * v + 3.8 * b,
         rx: 313,
@@ -258,12 +361,12 @@ window.Dragon = (() => {
         fold: 0.45,
       })
     } else if (name === 'rub') {
-      const q = wave(a, 0.61)
+      const q = wave(a, 0.81) * gesture(cycle(a, 4.9), 0.18, 0.7, 1.76, 0.5)
       patch({
         cushion: 1,
         y: 9,
         x: -13,
-        tilt: -0.12 + 0.016 * q,
+        tilt: -0.048 + 0.003 * q,
         left: 0,
         right: 0.47,
         gy: 3,
@@ -271,8 +374,8 @@ window.Dragon = (() => {
         smile: 0.05,
         blush: 0.8,
         mouth: 3,
-        lx: 214 + 6.4 * q,
-        ly: 217 + 3.8 * b + 4 * wave(a, 0.61, PI / 2),
+        lx: 214 + 4.5 * q,
+        ly: 217 + 3.8 * b + 2.3 * wave(a, 0.81, PI / 2),
         rx: 290,
         ry: 372,
         fist: 1,
@@ -285,8 +388,8 @@ window.Dragon = (() => {
       patch({
         hug: 1,
         x: -10 - 7 * nod,
-        y: 21 + 14 * nod,
-        tilt: -0.1 - 0.105 * nod,
+        y: 21 + 8 * nod,
+        tilt: -0.052 - 0.067 * nod,
         lx: 202,
         ly: 338 + 9 * nod,
         rx: 300,
@@ -299,7 +402,7 @@ window.Dragon = (() => {
         x: -52,
         y: 110,
         lean: 13,
-        tilt: -0.86 + 0.032 * wave(t, 4.35),
+        tilt: -0.86 + 0.008 * breath(t * 0.855),
         lx: 128,
         ly: 394,
         rx: 211,
@@ -313,7 +416,7 @@ window.Dragon = (() => {
         lid: 1 - ease(a / 0.87),
         x: 1,
         y: -8 + 13 * v,
-        tilt: 0.034 * hand,
+        tilt: 0.013 * hand,
         left: 0,
         right: 0,
         happy: 1,
@@ -333,142 +436,127 @@ window.Dragon = (() => {
         lid: 1,
         gx: -5,
         gy: 5,
-        lx: 236,
-        ly: 392,
-        rx: 305,
-        ry: 393,
-        x: -8,
-        y: 10,
-        tilt: -0.09,
-        wing: 1.03,
+        lx: 215,
+        ly: 342,
+        rx: 297,
+        ry: 342,
+        x: 0,
+        y: 7,
+        tilt: 0,
+        wing: 0.36,
       })
       if (name === 'open') {
-        const v = ease((a - 0.15) / 0.91)
+        const v = glide((a - 0.33) / 1.19)
+        const edge = screen(v)
         patch({
           lid: v,
-          tilt: -0.04 - 0.11 * v,
-          y: 13 - 13 * v,
-          mouth: 10 - 6 * v,
-          smile: 0.2,
-          lx: 184 - 25 * v,
-          ly: 383 - 82 * v,
-          rx: 302,
-          ry: 393 - 10 * v,
+          grip: 1,
+          tilt: 0.013 * hand,
+          y: 10 - 9 * v,
+          lx: hinge.x - edge.width + 18,
+          ly: hinge.y - edge.height - 3,
+          rx: 343,
+          ry: 340,
           shine: 1 - v,
-          dash: 0.6,
-          wing: 1.33,
+          dash: 0.25,
+          wing: 0.66,
         })
       } else if (name === 'ready') {
-        const v = 0.52 + 0.48 * wave(a, 1.34, -1.12)
+        const punch = gesture(cycle(a, 6.7), 0.34, 0.52, 0.34, 0.73)
         patch({
-          tilt: 0.018 + 0.067 * v,
-          x: 1,
-          y: 1 - 12 * v,
-          lx: 137 - 8 * v,
-          ly: 282 - 42 * v,
-          rx: 306,
-          ry: 387 + 4 * hand,
-          mouth: 11 + 7 * v,
+          tilt: 0.012 + 0.025 * punch,
+          y: 1 - 4 * punch,
+          lx: 123 - 8 * punch,
+          ly: 275 - 31 * punch,
+          rx: 303,
+          ry: 343 + b * 0.85,
           fist: 1,
-          wing: 1.55,
+          wing: 0.98,
           shine: 1,
-          blush: 0.64,
-          brow: 1,
-          dash: 1,
-          gy: 0,
-          gx: gaze,
+          dash: 0.69,
         })
       } else if (name === 'type') {
-        const l = sin(tap),
-          r = sin(tap + PI + 0.31 * sin(2.1 * t))
+        const k = keys(a)
+        const glance = gesture(cycle(a, 11.85), 4.82, 0.32, 0.25, 0.4)
         patch({
+          ...k,
+          typing: 1,
           fingers: 1,
-          lk: l,
-          rk: r,
-          lx: 250 + 6 * sin(a * 5),
-          ly: 377 + 12 * l,
-          rx: 321 + 9 * cos(a * 3.5),
-          ry: 377 + 12 * r,
-          tilt: -0.076 + 0.034 * wave(t, 1.9),
-          breathe: 3 * wave(t, 2.25),
-          y: 8 + 1.45 * wave(a, 0.32),
-          brow: 0.74,
-          gy: 5,
-          gx: -5 + gaze,
-          mouth: 4 + 1.7 * hand,
-          shine: 0.5,
-          fan: 1,
-          wing: 1.43,
-          dash: 0.62,
+          lx: 214 + 1.35 * wave(a, 4.4) + 0.65 * wave(a, 2.7),
+          ly: 342 + 2.15 * k.lk + 0.35 * b,
+          rx: 298 + 1.28 * wave(a, 4.32, 1.1) - 0.75 * wave(a, 2.96),
+          ry: 342 + 2.15 * k.rk + 0.35 * b,
+          lturn: 0.13 - 0.027 * k.lk,
+          rturn: -0.13 + 0.027 * k.rk,
+          tilt: 0.0055 * hand + 0.008 * glance,
+          breathe: 1.95 * b,
+          y: 7 - 2 * glance,
+          shine: 0.31,
+          fan: 0.14,
+          wing: 0.37,
+          dash: 0.26,
         })
       } else if (name === 'neck') {
+        const roll = gesture(cycle(a, 5.3), 0.06, 0.94, 0.8, 1.18)
         patch({
-          tilt: 0.12 + 0.085 * wave(a, 1.7),
-          x: 17,
-          y: 9 + 3 * b,
-          gx: 1,
-          gy: 2,
+          tilt: 0.038 + 0.089 * roll,
+          x: 1.7 * roll,
+          y: 7 + 3 * roll,
           stress: 1,
           fold: 0.28,
-          rx: 356 + 6 * wave(a, 1),
-          ry: 268 + 13 * wave(a, 0.93),
-          lx: 231,
-          ly: 385 + 5 * sin(tap * 0.58),
-          left: 0.77,
-          right: 0.45,
-          smile: 0.5,
-          mouth: 3,
+          rx: 359 + 3 * wave(a, 1.44),
+          ry: 270 + 7 * wave(a, 1.63),
+          lx: 213,
+          ly: 347 + 0.55 * b,
         })
       } else if (name === 'tired') {
+        const k = keys(a, true)
+        const droop = gesture(cycle(a, 8.3), 2.53, 1.4, 1.33, 1.35)
         patch({
-          tilt: -0.218 + 0.031 * b,
-          x: -25,
-          y: 35 + 5 * hand,
-          lx: 178,
-          ly: 281 + 5 * hand + 3.8 * b,
-          rx: 301 + 5 * hand,
-          ry: 384 + 8 * sin(tap * 0.44),
-          rk: sin(tap * 0.44),
-          fingers: 0.72,
+          ...k,
+          typing: 1,
+          tilt: -0.14 - 0.026 * droop,
+          x: -13,
+          y: 28 + 4.5 * droop,
+          lx: 188,
+          ly: 276 + 4 * droop + 1.85 * b,
+          rx: 298 + 1.5 * hand,
+          ry: 343 + 1.7 * k.rk + 0.36 * b,
+          rturn: -0.12 + 0.024 * k.rk,
+          fingers: 0.88,
           stress: 1,
-          left: 0.54 + 0.09 * b,
-          right: 0.51 + 0.09 * b,
-          mouth: 5,
-          smile: -0.4,
           fold: 0.62,
-          wing: 0.32,
+          wing: 0.18,
           breath: 0.58,
         })
       } else if (name === 'dizzy') {
+        const d = gesture(cycle(a, 5.8), 0.18, 0.88, 0.32, 1.19)
         patch({
-          x: 3 + 18 * wave(a, 2.09),
-          y: 61 + 5 * hand,
-          tilt: 0.19 * wave(a, 2.09, 1.2),
-          lx: 219,
-          ly: 385,
-          rx: 364 + 7 * hand,
-          ry: 427 + 9 * b,
+          x: -1 - 3 * d,
+          y: 47 + 7 * d,
+          tilt: 0.054 - 0.125 * d,
+          lx: 213,
+          ly: 344,
+          rx: 355 + 1.9 * hand,
+          ry: 374 + 1.32 * b,
           swirl: 1,
-          smile: -0.52,
           stress: 1,
-          mouth: 9 + 4 * hand,
           wing: 0.02,
           fold: 0.73,
         })
       } else if (name === 'flop') {
         sleep(0.93)
         patch({
-          x: 48,
-          y: 111,
-          lean: 12,
-          tilt: 0.47 + 0.026 * wave(t, 4.35),
-          lx: 244,
-          ly: 413,
-          rx: 337,
-          ry: 408,
-          lid: 0.76,
+          x: 13,
+          y: 88,
+          lean: 4,
+          tilt: 0.283 + 0.006 * breath(t * 0.855),
+          lx: 220,
+          ly: 363,
+          rx: 303,
+          ry: 365,
+          lid: 1,
           shake: 1,
-          smile: 0,
           fold: 0.94,
         })
       }
@@ -477,7 +565,7 @@ window.Dragon = (() => {
     s.left *= close
     s.right *= close
     s.y += s.breathe
-    s.tilt += 0.012 * wave(t, 2.87)
+    s.tilt += 0.0035 * hand
     return s
   }
   class Animator {
@@ -492,30 +580,30 @@ window.Dragon = (() => {
         s = targets(this.name, t, time)
       if (!this.from || time >= this.duration) return s
       const u = clamp(time / this.duration)
-      const v = ease(u),
+      const v = glide(u),
         arch = sin(PI * v),
         f = this.from
       // Feet settle first. Hands lead a change of task, head and hair settle last.
       for (const k in s) {
         let j =
           k === 'sit'
-            ? ease(u * 1.16)
+            ? glide(u * 1.08)
             : ['lx', 'ly', 'rx', 'ry', 'fist'].includes(k)
-              ? ease(u * 1.14)
-              : ['tilt', 'x', 'fold'].includes(k)
-                ? ease((u - 0.045) / 0.955)
+              ? glide(u * 1.07)
+              : ['tilt', 'x', 'fold', 'side', 'shake'].includes(k)
+                ? glide((u - 0.035) / 0.965)
                 : v
-        if (['book', 'cup', 'cushion', 'laptop', 'side', 'hug'].includes(k))
+        if (['book', 'cup', 'cushion', 'laptop', 'hug'].includes(k))
           j = s[k] < f[k] ? ease(u * 1.68) : ease((u - 0.2) / 0.8)
         s[k] = mix(f[k] ?? 0, s[k], j)
       }
       const distance = (a, b) => min(1, hypot(f[a] - s[a], f[b] - s[b]) / 100)
-      s.ly -= 18 * arch * distance('lx', 'ly')
-      s.ry -= 18 * arch * distance('rx', 'ry')
-      s.lx -= 8 * arch
-      s.rx += 8 * arch
+      s.ly -= 12 * arch * distance('lx', 'ly')
+      s.ry -= 12 * arch * distance('rx', 'ry')
+      s.lx -= 5 * arch
+      s.rx += 5 * arch
       s.y -= 5 * arch
-      s.tilt += 0.026 * arch
+      s.tilt += 0.008 * arch
       s.fold = clamp(s.fold + 0.058 * arch)
       s.lean += 3 * sin(TAU * v) * arch
       return s
@@ -625,14 +713,17 @@ window.Dragon = (() => {
       y,
       0.2 * s.tilt,
       0.93,
-      1 - 0.51 * s.side - 0.51 * s.shake - 0.11 * s.hug - 0.18 * s.swirl - 0.09 * s.stress,
+      min(
+        (490 - y) / 280,
+        1 - 0.51 * s.side - 0.51 * s.shake - 0.11 * s.hug - 0.18 * s.swirl - 0.09 * s.stress,
+      ),
     )
     path(
       'M-81 -23 Q-104 62 -116 110 C-170 166 -124 206 -158 232 Q-141 236 -130 226 Q-131 265 -90 266 Q-111 256 -106 244 C-71 280 -24 260 -14 241 Q41 272 91 251 Q74 260 78 272 Q119 267 128 238 Q150 246 159 227 C121 209 170 157 114 108 Q101 86 89 -16Z',
       grad(0, 31, 0, 267, '#aaa3ce', '#f4efff', '#cac3ed', '#b5b5df', '#8077af'),
     )
     for (const side of [-1, 1]) {
-      group(0, 0, side * (0.045 * wave(t, 3.4, side) + 0.015 * s.wing), side, 1)
+      group(0, 0, side * (0.018 * wave(t, 5.16, side * 0.3) + 0.006 * s.wing), side, 1)
       path(
         'M68 17 C122 48 89 91 136 124 C180 164 122 194 160 201 Q128 210 119 185 C105 201 124 241 144 227 Q125 265 92 237 C49 201 106 174 75 136 Q62 115 64 62Z',
         grad(72, 65, 153, 203, hair, '#dbd6f4', '#fffaff', side > 0 ? '#c7b4ec' : '#83d7d6'),
@@ -641,7 +732,7 @@ window.Dragon = (() => {
       )
       fill('M83 69 Q105 115 130 136 Q159 162 128 186 Q146 155 114 139Z', '#ffffffbf')
       lineTo('M121 144 Q139 160 120 183 M85 191 Q81 216 104 227', shadow, 2)
-      group(71, 51, side * (0.038 * wave(t, 2.34, -1.2) + 0.004 * f))
+      group(71, 51, side * (0.016 * wave(t, 4.81, -1.2) + 0.0015 * f))
       path(
         'M-1 -25 C29 -4 9 40 33 71 Q58 105 12 133 C-5 151 -9 177 21 170 Q3 192 -23 163 Q-35 137 -2 113 C30 98 18 81 7 65 Q-14 38 -14 4Z',
         grad(-10, 4, 15, 174, '#fffafe', '#e3def4', '#fffaff', side === 1 ? '#bbadec' : '#8cedde'),
@@ -751,7 +842,7 @@ window.Dragon = (() => {
     if (!portrait) return
     // One uniform scale, plus a rigid nod around the upper neck.
     const size = 0.353
-    group(hx, hy + 1, s.tilt * 0.78, size)
+    group(hx, hy + 1, neck(s).roll, size)
     c.translate(-632, -330)
     c.clip(cutout)
     c.imageSmoothingEnabled = true
@@ -765,16 +856,35 @@ window.Dragon = (() => {
     }
     end()
   }
-  // Three hinged wing spars and a flexible membrane.
+  // Shoulder motion travels to the outer spars, followed by a small recoil.
+  function wingStroke(t) {
+    const u = cycle(t, 18.7)
+    return (
+      gesture(u, 1.16, 0.75, 0.205, 0.82) -
+      0.12 * gesture(u, 2.79, 0.29, 0.07, 0.56) +
+      0.56 * gesture(u, 6.3, 0.56, 0.14, 0.67) +
+      0.93 * gesture(u, 13.14, 0.84, 0.18, 0.83) +
+      0.31 * gesture(u, 15.27, 0.51, 0.05, 0.76)
+    )
+  }
+  function wingAngles(s, t, sign) {
+    const a = t - (sign === 1 ? 0.035 : 0)
+    const scale = (1 - 0.92 * s.asleep) * (0.75 + 0.38 * s.wing)
+    const root = 0.125 * s.raise + 0.02 * s.fan + 0.014 * breath(a - 0.1) + scale * 0.116 * wingStroke(a)
+    const tip =
+      0.145 * s.raise + 0.018 * s.fan + 0.016 * breath(a - 0.24) + scale * 0.155 * wingStroke(a - 0.155)
+    return { root, tip }
+  }
   function wing(s, t, sign, x, y) {
-    const flap = wave(t, 2.55, sign * 0.12) + 0.14 * wave(t, 1.275, -1.3)
-    const lift = 0.09 + (0.35 + 0.58 * s.wing) * flap + 0.44 * s.fan
-    const fold = s.fold
-    group(x + sign * 50, y + 28, 0.22 * sign * fold, sign, 1)
-    const tx = 82 + 8 * lift - 14 * fold,
-      ty = -58 - 41 * lift + 50 * fold
-    const ax = 158 - 34 * fold,
-      ay = 76 - 33 * lift + 25 * fold + 11 * wave(t, 2.55, -1)
+    const { root, tip } = wingAngles(s, t, sign)
+    const fold = s.fold,
+      lag = tip - root
+    const lift = 1.55 * lag + 0.1 * s.raise
+    group(x + sign * 50, y + 28, (0.22 * fold - root) * sign, sign, 1)
+    const tx = 82 + 7 * lift - 14 * fold,
+      ty = -58 - 27 * lift + 50 * fold
+    const ax = 158 - 34 * fold + 24 * lag,
+      ay = 76 - 65 * lag + 25 * fold
     const d = `M0 12 Q68 ${-8 - 18 * lift} ${tx} ${ty}
  C${tx + 15} ${ty + 18} ${ax + 28} ${ay - 59} ${ax} ${ay}
  Q${ax - 20} ${ay - 33} ${ax - 36} ${ay + 14}
@@ -794,37 +904,65 @@ window.Dragon = (() => {
     lineTo(`M11 17 Q68 ${-8 - 18 * lift + 12} ${tx} ${ty + 7}`, shadow, 2)
     end()
   }
-  function tail(s, t) {
-    const z = wave(t, 3.52),
-      f = wave(t, 3.52, -1.2),
-      w = wave(t, 3.52, -2.1)
-    const speed = 1 - 0.54 * s.asleep
+  // Transport the angles along a chain with fixed link lengths. A movement at
+  // the base reaches the tuft later. The tail never telescopes between beats.
+  function sweep(t) {
+    const u = cycle(t, 19.74)
+    return (
+      0.85 * gesture(u, 0.42, 1.2, 0.32, 1.34) -
+      0.45 * gesture(u, 3.21, 0.88, 0.24, 1.22) +
+      0.44 * gesture(u, 7.11, 1.08, 0.28, 1.35) -
+      0.73 * gesture(u, 11.19, 1.33, 0.34, 1.29) +
+      gesture(u, 15.13, 1.36, 0.37, 1.5)
+    )
+  }
+  function tailPoints(s, t) {
     const x0 = 253 + 28 * s.side,
-      y0 = 344 + 50 * s.sit
-    const x1 = 466 - 8 * s.side + 28 * z * speed,
-      y1 = 331 + 34 * s.sit + 58 * f * speed
-    const x2 = 457 + 37 * f * speed,
-      y2 = 454 - 37 * z * speed
-    const x3 = 363 + 41 * w * speed - 41 * s.side,
-      y3 = 451 + 37 * f * speed
-    const L = [],
-      R = [],
-      pts = []
+      y0 = 344 + 50 * s.sit,
+      x1 = 457 - 4 * s.side,
+      y1 = 355 + 29 * s.sit,
+      x2 = 475 - 4 * s.side,
+      y2 = 459,
+      x3 = 356 - 28 * s.side,
+      y3 = 462
+    let x = x0,
+      y = y0,
+      lastX = x,
+      lastY = y
+    const pts = []
+    const awake = (1 - 0.86 * s.asleep) * (1 - 0.35 * s.stress)
     for (let i = 0; i <= 32; i++) {
       const u = i / 32,
         v = 1 - u
-      const x = v ** 3 * x0 + 3 * v * v * u * x1 + 3 * v * u * u * x2 + u ** 3 * x3
-      const y = v ** 3 * y0 + 3 * v * v * u * y1 + 3 * v * u * u * y2 + u ** 3 * y3
-      const angle = Math.atan2(
-        v * v * (y1 - y0) + 2 * v * u * (y2 - y1) + u * u * (y3 - y2),
-        v * v * (x1 - x0) + 2 * v * u * (x2 - x1) + u * u * (x3 - x2),
-      )
-      const r = 27 * (1 - u ** 1.75) + 1,
-        dx = -sin(angle) * r,
+      const bx = v ** 3 * x0 + 3 * v * v * u * x1 + 3 * v * u * u * x2 + u ** 3 * x3
+      const by = v ** 3 * y0 + 3 * v * v * u * y1 + 3 * v * u * u * y2 + u ** 3 * y3
+      const delay = t - 0.89 * u
+      const angle =
+        (0.021 + 0.29 * u * u) * awake * sweep(delay) + (0.008 + 0.022 * u) * wave(delay, 6.26, -0.4)
+      const dx = bx - lastX,
+        dy = by - lastY
+      x += dx * cos(angle) - dy * sin(angle)
+      y += dx * sin(angle) + dy * cos(angle)
+      lastX = bx
+      lastY = by
+      pts.push([x, y, 0, 27 * (1 - u ** 1.75) + 1])
+    }
+    for (let i = 0; i < pts.length; i++) {
+      const a = pts[max(0, i - 1)],
+        b = pts[min(32, i + 1)]
+      pts[i][2] = Math.atan2(b[1] - a[1], b[0] - a[0])
+    }
+    return pts
+  }
+  function tail(s, t) {
+    const pts = tailPoints(s, t),
+      L = [],
+      R = []
+    for (const [x, y, angle, r] of pts) {
+      const dx = -sin(angle) * r,
         dy = cos(angle) * r
       L.push([x + dx, y + dy])
       R.push([x - dx, y - dy])
-      pts.push([x, y, angle, r])
     }
     const ribbon = (a, b, fc, oc) => {
       let p = new Path2D()
@@ -872,7 +1010,7 @@ window.Dragon = (() => {
       sl = s.side
     for (let sign of [-1, 1]) {
       const x = 257 + sign * (23 + 26 * k) + sl * (102 + 13 * sign),
-        dy = 463 - sl * (13 - sign * 15) - k * 2 + 1.7 * k * wave(t, 2.67, sign)
+        dy = 463 - sl * (13 - sign * 15) - k * 2 + 0.34 * k * wave(t, 5.31, sign)
       const p = new Path2D()
       p.moveTo(cx + sign * 21, cy + 71)
       p.quadraticCurveTo(cx + sign * (19 + k * 57), cy + 111 - 36 * k, x, dy - 6)
@@ -977,11 +1115,26 @@ window.Dragon = (() => {
   function hand(sign, s, x, y, r, fist, typing, beat) {
     group(x, y, r, sign, 1)
     if (typing > 0.4) {
-      const p = typing * beat
-      oval(0, 0, 19, 11.8, '#ffe5d5', line, 2.1)
-      for (let j = 0; j < 3; j++) {
-        const dy = 7 + 3 * sin(1.5 * j + 2 * p)
-        oval((j - 1) * 9, dy, 5.4, 8.2, skin, '#ba7478', 1.55, (j - 1) * 0.09)
+      const finger = sign < 0 ? 'l' : 'r'
+      path(
+        'M-20 0Q-17 -12 -2 -11 Q16 -14 20 -2 Q22 3 18 9 L-14 10 Q-23 8 -20 0Z',
+        grad(0, -11, 0, 12, '#fff2e6', '#ffdbc9'),
+        line,
+        2,
+      )
+      oval(-16.8, 5.5, 6, 5.1, skin, '#b97179', 1.45, -0.43)
+      for (let j = 2; j >= 0; j--) {
+        const press = s[finger + j]
+        const x = (j - 1) * 10.4
+        const reach = (j === 1 ? 14 : j === 0 ? 13 : 11) + 7.6 * press
+        const mid = reach - 3.5
+        path(
+          `M${x - 5} 2 Q${x - 6} 6 ${x - 5.3} ${mid - 2} Q${x - 3} ${reach + 2} ${x + 1} ${reach} Q${x + 5} ${reach - 1} ${x + 5} ${mid} L${x + 5} 3`,
+          grad(0, 1, 0, reach, '#ffe5d6', '#fff1e3', '#f9bfb2'),
+          '#ab6871',
+          1.35,
+        )
+        lineTo(`M${x - 2} ${reach - 3}L${x + 2} ${reach - 3}`, '#fff5ef', 1.2)
       }
     } else {
       path(
@@ -998,50 +1151,52 @@ window.Dragon = (() => {
     end()
   }
 
+  // Rear view. The base and lid share a horizontal hinge on the same centreline.
   function laptop(s, t) {
-    group(241, 416 + (1 - s.laptop) * 42, 0, 0.58 + 0.42 * s.laptop)
+    group(hinge.x, hinge.y + (1 - s.laptop) * 24, 0, 0.78 + 0.22 * s.laptop)
     path(
-      'M-93 -30 L59 -36 L120 -3 Q124 7 116 11 L-37 20L-101 3Z',
-      grad(-15, -34, 8, 20, '#9996c3', '#484568', '#aaa8de'),
+      'M-105 -3 L-95 -87 Q-94 -94 -87 -94 H87 Q94 -94 95 -87 L105 -3 Q107 6 95 7 H-95 Q-107 6 -105 -3Z',
+      grad(0, -94, 0, 8, '#b2add5', '#77729d', '#444366'),
       line,
-      2.9,
+      2.65,
     )
-    path('M-88 -35L58 -39L119 -8L-34 3Z', '#3d3c64', line, 2)
-    for (let j = 0; j < 4; j++) {
-      for (let i = 0; i < 10; i++) {
-        const k = j * 10 + i,
-          u = -70 + i * 13.5 + j * 11,
-          v = -32 + j * 7.4 - i * 0.69
-        group(u, v, -0.045, 1, 1)
-        fill(
-          'M0 0H11L17 4H6Z',
-          s.fingers > 0.25 && ((k === 17 && s.rk > 0.33) || (k === 12 && s.lk > 0.28)) ? '#59efdc' : '#8f8fb4',
+    path('M-86 -89 H86 L92 -48 H-92Z', '#343452', line, 1.85)
+    for (let row = 0; row < 5; row++) {
+      const w = 11.8 + row * 0.2
+      for (let i = 0; i < 14; i++) {
+        const x = (i - 6.5) * w,
+          y = -85 + 8 * row
+        const j = i < 7 ? 4 - i : i - 9
+        const press = row === 1 && j >= 0 && j < 3 ? s[(i < 7 ? 'l' : 'r') + j] : 0
+        group(x, y + press * 1.65)
+        path(
+          'M-4.5 -2 H4.5 L5 2 Q5 3 4 3 H-4 Q-5 3 -5 2Z',
+          press > 0.52 ? '#79ffdc' : press > 0.1 ? '#8fc9d4' : '#a09ac2',
+          null,
         )
         end()
       }
     }
-    lineTo('M73 7L101 5', '#98fbe1', 2)
+    lineTo('M-99 2H99', '#bbb7df', 2.4)
     end()
   }
   function lid(s, t) {
-    group(241, 416 + (1 - s.laptop) * 42, 0, 0.58 + 0.42 * s.laptop)
-    const v = clamp(s.lid),
-      k = sin((v * PI) / 2)
-    const h = 39 + 67 * k,
-      a = 39 - 63 * k,
-      z = 77 - 107 * k
-    const p = `M-103 9 L${-105 + a} ${8 - h} Q${-108 + a} ${2 - h} ${-98 + a} ${2 - h} L${18 + a + z} ${7 - h} Q${24 + a + z} ${7 - h} ${26 + a + z} ${14 - h} L${26 + z} 14Z`
-    path(p, grad(-22, 7 - h, -76, 6, '#6d639e', '#4c4774', '#35355b'), line, 3.1)
-    lineTo(`M${-100 + a} ${7 - h} L${20 + a + z} ${12 - h}`, '#aba3d5', 1.75)
-    group(-38 + a * 0.5 + z * 0.44, 9 - h * 0.49, 0.045, 1, 0.24 + 0.76 * k)
-    lineTo('M-10 -8L2 0L-8 9M4 9H15', '#75ffd3', 4)
+    group(hinge.x, hinge.y + (1 - s.laptop) * 24, 0, 0.78 + 0.22 * s.laptop)
+    const { height: h, width: w } = screen(s.lid)
+    const outline = `M-101 1 L${-w} ${-h + 8} Q${-w} ${-h} ${-w + 9} ${-h} H${w - 9} Q${w} ${-h} ${w} ${-h + 8} L101 1 Z`
+    path(outline, grad(-64, -h, 39, 0, '#71699c', '#57527f', '#403e65'), line, 3)
+    lineTo(`M${-w + 8} ${-h + 3.5} H${w - 8}`, '#a7a1cf', 1.8)
+    lineTo('M-102 1H102', line, 3.8)
+    lineTo('M-41 4H41', '#c3c1ed', 2)
+    group(0, -h * 0.5, 0, 0.98, 0.68 + 0.26 * s.lid)
+    lineTo('M-13 -9 L-2 0 L-13 9 M3 9 H16', '#7ffcdc', 4.3)
     end()
     end()
   }
   function cup(s, t) {
     const x = (s.lx + s.rx) * 0.5,
       y = s.ly - 7
-    group(x, y, -0.07 * sin(2.18 * t), 0.57 + 0.43 * s.cup)
+    group(x, y, -0.03 * sin(1.32 * t), 0.57 + 0.43 * s.cup)
     for (let sign of [-1, 1]) {
       const u = (t * 0.47 + sign * 0.26) % 1
       step(0.66 * sin(PI * u) ** 2, () =>
@@ -1118,7 +1273,7 @@ window.Dragon = (() => {
       end()
     })
     if (s.breath > 0.01) {
-      let f = (t / 4.35 + 0.51) % 1
+      let f = (t / 5.12 + 0.51) % 1
       step(s.breath * sin(PI * f) ** 2, () => {
         let xx = x - 110 - 19 * f,
           yy = y + 30 - 41 * f
@@ -1136,8 +1291,7 @@ window.Dragon = (() => {
     c.lineCap = c.lineJoin = 'round'
     const cx = 256 + s.lean + 0.32 * s.x,
       cy = 232 + 35 * s.sit + 0.5 * s.breathe + 0.28 * s.y
-    const hx = 256 + s.x,
-      hy = 149 + 29 * s.sit + s.y + 15 * s.side + 12 * s.shake
+    const { x: hx, y: hy } = neck(s)
     tail(s, t)
     for (let sign of [-1, 1]) wing(s, t, sign, cx, cy)
     locks(s, t, hx, hy)
@@ -1164,7 +1318,7 @@ window.Dragon = (() => {
       end()
     })
     step(s.cushion, () => {
-      group(251, 360 + (1 - s.cushion) * 28, 0.1 * wave(t, 3.4))
+      group(251, 360 + (1 - s.cushion) * 28, 0.025 * wave(t, 5.5))
       path(
         'M52 -79 C-43 -91 -49 42 61 60 C5 117 -121 38 -75 -49 Q-39 -121 52 -79Z',
         grad(-80, -40, 60, 30, '#80bdbd', '#aeffdf', '#69c8b3'),
@@ -1175,7 +1329,7 @@ window.Dragon = (() => {
       end()
     })
     step(s.hug, () => {
-      group(cx, 384 + 4 * wave(t, 4.35), -0.09 + 0.035 * wave(t, 4))
+      group(cx, 384 + 2.25 * breath(t * 0.855), -0.09 + 0.011 * breath(t * 0.855))
       path(
         'M-89 31 C-133 -54 -13 -100 75 -34 Q87 -38 84 -47 Q101 -40 94 -21Q130 30 53 61C105 -31 -63 -39 -57 33Z',
         grad(0, -58, 0, 41, '#fff', '#e9e8ff', '#89d8c7'),
@@ -1186,7 +1340,13 @@ window.Dragon = (() => {
       end()
     })
     step(ease(s.laptop * 1.45), () => laptop(s, t))
-    const left = [s.lx, s.ly],
+    const lip = screen(s.lid),
+      relative = 0.78 + 0.22 * s.laptop
+    const grip = glide(s.grip) * glide(s.laptop)
+    const left = [
+        mix(s.lx, hinge.x - (lip.width - 18) * relative, grip),
+        mix(s.ly, hinge.y + (1 - s.laptop) * 24 - lip.height * relative - 4, grip),
+      ],
       right = [s.rx, s.ry]
     const arms = (lower) => {
       sleeve(-1, s, cx - 45, cy + 13, ...left, lower)
@@ -1203,9 +1363,22 @@ window.Dragon = (() => {
     step(s.book, () => book(s, t))
     hands()
     step(ease(s.laptop * 1.45), () => lid(s, t))
+    step(grip, () => {
+      group(left[0], left[1] + 5)
+      for (let j = 0; j < 3; j++) oval(-9 + 8.5 * j, 2, 4.75, 7 - j * 0.45, skin, '#9e6369', 1.45)
+      end()
+    })
     effects(s, t, hx, hy)
   }
-  return { Animator, names, targets, draw, load, blink: false }
+  return {
+    Animator,
+    names,
+    targets,
+    draw,
+    load,
+    blink: false,
+    geometry: { keys, neck, wingAngles, tailPoints, screen, hinge },
+  }
 })()
 </script>
 <script>

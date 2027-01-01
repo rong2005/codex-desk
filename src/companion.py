@@ -17,7 +17,7 @@ RUN_NAME = "CodexDeskCompanion"
 STORE = Path(os.getenv("LOCALAPPDATA", str(Path.home()))) / "CodexDesk"
 PREFS = "companion-v4.json"
 # Keep a running 4.0 editor intact during upgrades. The pet and watcher remain singletons.
-EDITOR_ROLE = "main_4_1"
+EDITOR_ROLE = "main_4_1_1"
 NO_WINDOW = getattr(subprocess, "CREATE_NO_WINDOW", 0)
 kernel = ct.WinDLL("kernel32", use_last_error=True)
 
@@ -238,7 +238,7 @@ def apply(values, store=STORE, exe=None, spawn=True):
         raise ValueError("无效选项。")
     prior = get_run()
     new = autorun(exe) if values["follow"] else ""
-    installed = STORE.parent / "Programs" / "CodexDesk" / "CodexDesk-Python-4.1.exe"
+    installed = STORE.parent / "Programs" / "CodexDesk" / "CodexDesk-Python-4.1.1.exe"
     if new and not exe and prior == autorun(installed) and installed.is_file():
         new = prior
         exe = installed

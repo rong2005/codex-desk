@@ -67,7 +67,7 @@ const close=()=>{if(dlg.open)dlg.close();dialogType=''}
 function scaleUI(){
  const w=innerWidth*100/prefs.zoom
  document.documentElement.lang=ENGLISH()?'en':'zh-CN'
- document.title=T('Codex 配置台 4.1','Codex Desk 4.1')
+ document.title=T('Codex 配置台 4.1.1','Codex Desk 4.1.1')
  document.documentElement.style.setProperty('--zoom',prefs.zoom/100)
  document.documentElement.classList.toggle('night',prefs.theme==='dark')
  $('desk').classList.toggle('narrow',w<1050);$('desk').classList.toggle('mini',w<868)
@@ -79,7 +79,7 @@ function prefsSave(){
 }
 function sidebar(){
  const filter=$('search')?.value||''
- $('brand').innerHTML=`<svg width="36" height="36" viewBox="0 0 36 36"><rect width="36" height="36" rx="10" fill="#4453d6"/><path d="M8 11h20M8 18h20M8 25h20" stroke="white" stroke-width="2" stroke-linecap="round"/><g stroke="#4453d6" stroke-width="1.8" fill="#fff"><circle cx="15" cy="11" r="3.7"/><circle cx="23" cy="18" r="3.7"/><circle cx="13" cy="25" r="3.7"/></g></svg><strong>${T('Codex 配置台','Codex Desk')}</strong><em>4.1</em>${ico('hideSide','x',T('关闭侧栏','Close sidebar'))}`
+ $('brand').innerHTML=`<svg width="36" height="36" viewBox="0 0 36 36"><rect width="36" height="36" rx="10" fill="#4453d6"/><path d="M8 11h20M8 18h20M8 25h20" stroke="white" stroke-width="2" stroke-linecap="round"/><g stroke="#4453d6" stroke-width="1.8" fill="#fff"><circle cx="15" cy="11" r="3.7"/><circle cx="23" cy="18" r="3.7"/><circle cx="13" cy="25" r="3.7"/></g></svg><strong>${T('Codex 配置台','Codex Desk')}</strong><em>4.1.1</em>${ico('hideSide','x',T('关闭侧栏','Close sidebar'))}`
  const desc=T('搜索项目或路径','Search projects')
  $('filter').innerHTML=`<div class="searchbar">${I('search',16)}<input id="search" placeholder="${desc}" aria-label="${desc}" autocomplete="off" value="${esc(filter)}">${btn('clear','','x','','id="clear" hidden '+tip(T('清空','Clear')))}</div>${ico('scan','refresh',T('重新扫描  F5','Refresh  F5'))}`
  $('search').oninput=search

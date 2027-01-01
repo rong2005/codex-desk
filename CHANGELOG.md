@@ -1,6 +1,13 @@
 # 版本记录 · Changelog
 
-[简体中文](README.md) · [English](README.en.md) · [v4.1.0](https://github.com/rong2005/codex-desk/releases/tag/v4.1.0)
+[简体中文](README.md) · [English](README.en.md) · [v4.1.1](https://github.com/rong2005/codex-desk/releases/tag/v4.1.1)
+
+## 4.1.1
+
+- 笔记本正对角色，键盘和屏幕沿中心线对齐。打字改为手指分组落键，手腕轻压，句间停顿。
+- 头部围绕颈部转动，不再跟着每次敲键上下晃。翅膀有抬起、停顿和回落，尾巴各节依次跟随，睡眠时减小幅度。保留原画面容和现有开关。
+- Centered the keyboard and display on one horizontal hinge. Separate finger taps, small wrist movements and pauses replace constant arm motion.
+- The head turns about the neck, independently of keystrokes. Wings pause and settle. Tail segments follow each other with a delay. Sleeping poses move less. Portrait and preferences are preserved.
 
 ## 4.1.0
 

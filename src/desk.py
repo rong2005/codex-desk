@@ -11,8 +11,8 @@ from pathlib import Path
 
 from center import ASSETS, Center, atomic, json_read, safe, safe_err
 
-APP = "Codex 配置台 4.1"
-EN_TITLE = "Codex Desk 4.1"
+APP = "Codex 配置台 4.1.1"
+EN_TITLE = "Codex Desk 4.1.1"
 
 
 def dpi_init():

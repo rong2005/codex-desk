@@ -2,6 +2,16 @@
 
 [简体中文](../README.md) · [English](../README.en.md)
 
+## 4.1.1
+
+测试使用 512 × 512 的绘制坐标。对 16 个动作各采样 128 帧，另对 240 个有向切换各采样 49 帧。共检查 13,808 帧，没有空帧或边缘裁切。检查了切换中途收到新动作的连续性、尾巴各节总长度、睡眠时翅膀和尾尖的活动范围，以及笔记本的中线与转轴。
+
+12 秒打字样本中检测到 39 次落键。头部横向移动范围约为 0.91 个绘制单位，转动范围约 0.72°，手腕上下移动范围为 2.85 个绘制单位。Windows 打包版在本次 175% 缩放、面板收起的 2.2 秒测试里约 31 帧/秒，实际表现随设备与负载变化。
+
+Tests use a 512 × 512 drawing grid. Sampling 128 frames per action and 49 frames per transition produced 13,808 frames across 16 actions and 240 ordered transitions, with no empty or clipped samples. Checks cover interruptions, the length of the articulated tail, reduced movement during sleep, and alignment of the laptop hinge.
+
+A 12-second typing sample had 39 keystrokes. Head travel was about 0.91 drawing units horizontally, with 0.72° of roll. The wrist moved through 2.85 vertical units. The packaged app ran at about 31 fps in a 2.2-second test with the dashboard hidden at 175% Windows scaling. Performance depends on hardware and load.
+
 ## 4.1.0
 
 | 检查 / Check | 结果 / Result |

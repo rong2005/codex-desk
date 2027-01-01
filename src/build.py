@@ -15,7 +15,7 @@ if not (base / "guard.zip").is_file():
     subprocess.run([sys.executable, str(base / "build_guard.py")], check=True)
 options = [
     str(base / "desk.py"),
-    "--name=CodexDesk-Python-4.1",
+    "--name=CodexDesk-Python-4.1.1",
     "--onefile",
     "--noconsole",
     "--noconfirm",
