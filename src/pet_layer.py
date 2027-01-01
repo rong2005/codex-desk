@@ -1,11 +1,11 @@
 """DPI aware, per-pixel-alpha Windows surface, separate from the hidden dashboard."""
 
 import ctypes as ct
+import json
+import time
 from ctypes import wintypes as w
-from pathlib import Path
 
 from companion import api
-from poses import SPRITES
 
 user = ct.WinDLL("user32", use_last_error=True)
 gdi = ct.WinDLL("gdi32", use_last_error=True)
@@ -75,78 +75,6 @@ TOOL = 0x80
 LAYERED = 0x80000
 
 
-def pixels(pose, px):
-    from System.Drawing import Bitmap, Graphics, GraphicsUnit, Rectangle
-    from System.Drawing.Drawing2D import InterpolationMode, PixelOffsetMode
-    from System.Drawing.Imaging import ImageLockMode, PixelFormat
-
-    sheet, x, y, sw, sh = SPRITES[pose]
-    fmt = PixelFormat.Format32bppPArgb
-    src = Bitmap(str(Path(__file__).with_name(sheet + ".png")))
-    try:
-        dst = Bitmap(px, px, fmt)
-        try:
-            scale = px / 594
-            dw, dh = round(sw * scale), round(sh * scale)
-            g = Graphics.FromImage(dst)
-            try:
-                g.InterpolationMode = InterpolationMode.HighQualityBicubic
-                g.PixelOffsetMode = PixelOffsetMode.HighQuality
-                g.DrawImage(
-                    src,
-                    Rectangle((px - dw) // 2, px - dh, dw, dh),
-                    Rectangle(x, y, sw, sh),
-                    GraphicsUnit.Pixel,
-                )
-            finally:
-                g.Dispose()
-            lock = dst.LockBits(Rectangle(0, 0, px, px), ImageLockMode.ReadOnly, fmt)
-            try:
-                if lock.Stride != px * 4:
-                    raise ValueError("Unexpected bitmap stride")
-                return ct.string_at(lock.Scan0.ToInt64(), px * px * 4)
-            finally:
-                dst.UnlockBits(lock)
-        finally:
-            dst.Dispose()
-    finally:
-        src.Dispose()
-
-
-def composite(hwnd, x, y, px, raw, opacity=255):
-    dc = make_dc(None)
-    if not dc:
-        raise ct.WinError(ct.get_last_error())
-    try:
-        bits = w.LPVOID()
-        info = Header(ct.sizeof(Header), px, -px, 1, 32)
-        bmp = make_map(dc, ct.byref(info), 0, ct.byref(bits), None, 0)
-        if not bmp:
-            raise ct.WinError(ct.get_last_error())
-        try:
-            old = select(dc, bmp)
-            try:
-                ct.memmove(bits, raw, len(raw))
-                if not update(
-                    hwnd,
-                    None,
-                    w.POINT(x, y),
-                    w.SIZE(px, px),
-                    dc,
-                    w.POINT(0, 0),
-                    0,
-                    Blend(0, 0, opacity, 1),
-                    2,
-                ):
-                    raise ct.WinError(ct.get_last_error())
-            finally:
-                select(dc, old)
-        finally:
-            free_map(bmp)
-    finally:
-        free_dc(dc)
-
-
 def clamp(x, y, length, area):
     return (max(area.Left, min(x, area.Right - length)), max(area.Top, min(y, area.Bottom - length)))
 
@@ -181,8 +109,14 @@ class Layer:
         setstyle(self.h, -20, getstyle(self.h, -20) | LAYERED | TOOL | NOACTIVATE)
         self.size = size
         self.px = 0
-        self.cache = {}
+        self.core = panel.browser.webview.CoreWebView2
+        self.shared = None
+        self.dc = None
         self.raw = None
+        self.frames = 0
+        self.blink = False
+        self.clock = time.monotonic()
+        self.last_request = 0.0
         self.pose = None
         if xy is not None:
             a = F.Screen.FromPoint(Point(*xy)).WorkingArea
@@ -207,20 +141,101 @@ class Layer:
             self.x += self.px - new if initial else (self.px - new) // 2
             self.y += self.px - new
             self.px = new
-            self.cache.clear()
+            self.allocate()
             self.pose = None
         self.x, self.y = clamp(self.x, self.y, new, a or self.area())
 
-    def paint(self, pose):
-        if self.pose == pose:
-            return
-        if pose not in self.cache:
-            self.cache[pose] = pixels(pose, self.px)
-        self.raw = self.cache[pose]
-        self.pose = pose
-        composite(self.h, self.x, self.y, self.px, self.raw, 0 if self.check else 255)
+    def release(self):
+        if self.dc:
+            select(self.dc, self.old)
+            free_map(self.bitmap)
+            free_dc(self.dc)
+            self.dc = None
+        if self.shared:
+            self.shared.Close()
+            self.shared = None
+
+    def allocate(self):
+        from Microsoft.Web.WebView2.Core import CoreWebView2SharedBufferAccess
+
+        self.release()
+        n = self.px
+        self.raw = None
+        self.length = n * n * 4
+        self.shared = self.core.Environment.CreateSharedBuffer(self.length + 4)
+        self.base = self.shared.Buffer.ToInt64()
+        self.seq = ct.c_uint32.from_address(self.base)
+        self.seq.value = 0
+        self.requested = 1
+        self.presented = 1
+        self.last_request = time.monotonic()
+        self.bits = w.LPVOID()
+        self.dc = make_dc(None)
+        if not self.dc:
+            raise ct.WinError(ct.get_last_error())
+        info = Header(ct.sizeof(Header), n, -n, 1, 32)
+        self.bitmap = make_map(self.dc, ct.byref(info), 0, ct.byref(self.bits), None, 0)
+        if not self.bitmap:
+            free_dc(self.dc)
+            self.dc = None
+            raise ct.WinError(ct.get_last_error())
+        self.old = select(self.dc, self.bitmap)
+        self.core.PostSharedBufferToScript(
+            self.shared,
+            CoreWebView2SharedBufferAccess.ReadWrite,
+            json.dumps(dict(role="companion", width=n)),
+        )
+
+    def present(self):
+        seq = self.seq.value
+        if seq == 0xFFFFFFFF:
+            raise RuntimeError("Canvas rendering failed")
+        if seq != self.requested or seq == self.presented:
+            return False
+        self.presented = seq
+        ct.memmove(self.bits, self.base + 4, self.length)
+        self.raw = (ct.c_ubyte * self.length).from_address(self.bits.value)
+        if not update(
+            self.h,
+            None,
+            w.POINT(self.x, self.y),
+            w.SIZE(self.px, self.px),
+            self.dc,
+            w.POINT(0, 0),
+            0,
+            Blend(0, 0, 0 if self.check else 255, 1),
+            2,
+        ):
+            raise ct.WinError(ct.get_last_error())
+        self.frames += 1
         if not self.f.Visible:
             pos(self.h, TOPMOST, self.x, self.y, self.px, self.px, 0x50)
+        return True
+
+    def paint(self, pose, stamp=None):
+        now = time.monotonic()
+        self.present()
+        if self.seq.value != self.requested:
+            if now - self.last_request > 4:
+                self.allocate()
+            return False
+        if stamp is None and self.pose == pose and now - self.last_request < 0.028:
+            return False
+        self.last_request = now
+        self.pose = pose
+        self.requested += 1
+        self.core.PostWebMessageAsJson(
+            json.dumps(
+                dict(
+                    role="frame",
+                    blink=self.blink,
+                    seq=self.requested,
+                    pose=pose,
+                    time=stamp if stamp is not None else now - self.clock,
+                )
+            )
+        )
+        return True
 
     def hit(self, x, y):
         dx, dy = x - self.x, y - self.y
@@ -249,4 +264,4 @@ class Layer:
 
     def dispose(self):
         self.f.Dispose()
-        self.cache.clear()
+        self.release()

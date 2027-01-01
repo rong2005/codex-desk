@@ -11,8 +11,8 @@ from pathlib import Path
 
 from center import ASSETS, Center, atomic, json_read, safe, safe_err
 
-APP = "Codex 配置台 4.0"
-EN_TITLE = "Codex Desk 4.0"
+APP = "Codex 配置台 4.1"
+EN_TITLE = "Codex Desk 4.1"
 
 
 def dpi_init():
@@ -83,7 +83,7 @@ class Bridge:
                 "mark",
                 "display",
                 "petPrefs",
-                "petArt",
+                "portrait",
             ):
                 raise ValueError("自检仅允许读取。")
             if action == "prefs":
@@ -110,19 +110,14 @@ class Bridge:
                         if self._window is not None:
                             self._window.set_title(EN_TITLE if new["lang"] == "en" else APP)
                     r = self._options
+                elif action == "portrait":
+                    import companion
+
+                    r = companion.portrait()
                 elif action == "petPrefs":
                     import companion
 
                     r = companion.config(True)
-                elif action == "petArt":
-                    from base64 import b64encode
-
-                    sheet = a.get("sheet")
-                    if sheet not in ("idle", "work", "sleep", "transition", "companion"):
-                        raise ValueError("无效选项。")
-                    r = "data:image/png;base64," + b64encode(
-                        (ASSETS / (sheet + ".png")).read_bytes()
-                    ).decode("ascii")
                 elif action == "applyPet":
                     import companion
 
@@ -188,7 +183,15 @@ class Bridge:
 
 def markup():
     s = (ASSETS / "index.html").read_text("utf8")
-    for k in ["style.css", "icons.js", "strings.js", "app.js", "pet_settings.css", "pet_settings.js"]:
+    for k in [
+        "style.css",
+        "icons.js",
+        "strings.js",
+        "app.js",
+        "motion.js",
+        "pet_settings.css",
+        "pet_settings.js",
+    ]:
         s = s.replace("@@" + k + "@@", (ASSETS / k).read_text("utf8"))
     return s
 
@@ -244,7 +247,7 @@ def main():
     if not TEST:
         import companion
 
-        instance = companion.mutex("main")
+        instance = companion.mutex(companion.EDITOR_ROLE)
         if not instance:
             user = ctypes.windll.user32
             user.FindWindowW.restype = ctypes.wintypes.HWND
@@ -311,10 +314,10 @@ def main():
                     win.evaluate_js("setSize(100);document.querySelector('[data-act=pet]').click()")
                     for _ in range(40):
                         time.sleep(0.15)
-                        if win.evaluate_js('!!document.getElementById("petPic")?.style.backgroundImage'):
+                        if win.evaluate_js('!!document.getElementById("petPic")?.dataset.rendered'):
                             break
                     ui["artwork"] = win.evaluate_js(
-                        '!!document.getElementById("petPic")?.style.backgroundImage'
+                        '!!document.getElementById("petPic")?.dataset.rendered'
                     )
                     ui["startup"] = win.evaluate_js('!!document.getElementById("pet-follow")')
                     if (

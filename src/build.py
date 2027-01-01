@@ -15,7 +15,7 @@ if not (base / "guard.zip").is_file():
     subprocess.run([sys.executable, str(base / "build_guard.py")], check=True)
 options = [
     str(base / "desk.py"),
-    "--name=CodexDesk-Python-4.0",
+    "--name=CodexDesk-Python-4.1",
     "--onefile",
     "--noconsole",
     "--noconfirm",
@@ -56,11 +56,9 @@ for f in [
     "dashboard.css",
     "dashboard.html",
     "dashboard.js",
-    "idle.png",
-    "sleep.png",
-    "work.png",
-    "transition.png",
+    "motion.js",
     "companion.png",
+    "stage.js",
     "index.html",
     "icons.js",
     "strings.js",

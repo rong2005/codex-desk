@@ -166,21 +166,30 @@ def check_dialog(browser, root, lang):
         p = s.page(browser, 1250, 860, 1.25)
         p.locator("[data-lang=" + lang + "]").click()
         p.locator("[data-act=pet]").click()
-        p.wait_for_function('!!document.getElementById("petPic")?.style.backgroundImage')
+        p.wait_for_function('!!document.getElementById("petPic")?.dataset.rendered')
         p.locator("label.petRow").nth(0).click()
         p.locator("label.petRow").nth(1).click()
+        assert not p.evaluate("Dragon.blink")
+        p.locator("label.petRow").nth(2).click()
+        assert p.evaluate("Dragon.blink")
+        p.locator("label.petRow").nth(2).click()
+        assert not p.evaluate("Dragon.blink")
         p.locator(".petSize label").nth(2).click()
         p.wait_for_timeout(200)
+        first = p.evaluate("document.getElementById('petPic').toDataURL()")
+        p.wait_for_timeout(180)
+        assert p.evaluate("document.getElementById('petPic').toDataURL()") != first
         p.locator("dialog").screenshot(path=qa / f"pet-settings-{lang}.png")
         for i in range(1, 17):
             p.locator("#petNext").click()
             assert str(i) + " / 16" in p.locator("#petCount").inner_text()
+            assert p.locator("#petPic").get_attribute("data-pose") in p.evaluate("Dragon.names")
         p.locator("#petPlay").click()
         p.locator("#petPlay").click()
         assert not save.called
         p.locator("[data-act=petSave]").click()
         p.wait_for_selector("dialog[open]", state="hidden")
-        save.assert_called_once_with(dict(show=True, follow=True, private=False, size=168))
+        save.assert_called_once_with(dict(show=True, follow=True, private=False, blink=False, size=168))
         assert not s.errors, s.errors
         p.close()
 

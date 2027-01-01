@@ -1,12 +1,12 @@
 .petLink{background:var(--okbg);color:var(--good);border-color:transparent;margin-bottom:8px}
 .petLink:hover{border-color:var(--good);color:var(--good)!important}
-.petHero{display:grid;grid-template-columns:150px 1fr;gap:14px;align-items:center;background:linear-gradient(118deg,var(--okbg),var(--wash) 77%);border-radius:14px;padding:12px 18px 12px 8px;margin-bottom:8px}
-#petPic{width:100%;aspect-ratio:1;background-repeat:no-repeat}
+.petHero{display:grid;grid-template-columns:172px 1fr;gap:14px;align-items:center;background:linear-gradient(118deg,var(--okbg),var(--wash) 77%);border-radius:14px;padding:12px 18px 12px 8px;margin-bottom:8px}
+#petPic{display:block;width:100%;height:auto;aspect-ratio:1}
 #petTitle{margin:2px 0;font-size:20px;line-height:1.4}
 #petCount{color:var(--good);font-weight:650;letter-spacing:.45px}
 #petCaption{font-size:13px;line-height:1.55;margin:4px 0 9px}
-.petHero button,.petSize span{display:inline-flex;align-items:center;justify-content:center;min-width:30px;border-radius:8px;font-size:13px;padding:5px 10px;border:1px solid var(--line);background:var(--paper)}
-#petPlay{color:var(--accent)}
+.petHero .row{flex-wrap:wrap;gap:6px}.petHero button,.petSize span{display:inline-flex;align-items:center;justify-content:center;min-width:30px;border-radius:8px;font-size:13px;padding:5px 10px;border:1px solid var(--line);background:var(--paper)}
+#petPlay{color:var(--accent)}#petCaption{min-height:40px}
 .petRow,.petSize{display:flex;align-items:center;justify-content:space-between;gap:22px;padding:12px 1px;border-bottom:1px solid var(--hair);position:relative}
 .petRow,.petSize label{cursor:pointer}
 .petRow small,.petHint{display:block;margin-top:4px}

@@ -3,25 +3,25 @@
 import random
 import time
 
-# Source pixels in the four transparent atlases. The baseline stays fixed when a pose changes.
-SPRITES = {
-    "stand": ("idle", 92, 17, 442, 570),
-    "tea": ("idle", 694, 36, 494, 538),
-    "book": ("idle", 66, 657, 521, 574),
-    "stretch": ("idle", 684, 655, 520, 576),
-    "yawn": ("sleep", 50, 16, 532, 589),
-    "rub": ("sleep", 669, 14, 541, 591),
-    "nap": ("sleep", 44, 645, 541, 588),
-    "curl": ("sleep", 674, 696, 533, 495),
-    "ready": ("work", 47, 36, 547, 570),
-    "type": ("work", 676, 44, 547, 559),
-    "tired": ("work", 42, 662, 557, 571),
-    "flop": ("work", 648, 765, 581, 408),
-    "open": ("transition", 48, 27, 530, 580),
-    "neck": ("transition", 676, 30, 533, 577),
-    "dizzy": ("transition", 57, 682, 534, 552),
-    "relief": ("transition", 666, 659, 555, 580),
-}
+# Each cue drives the same continuous character rig in motion.js.
+SPRITES = (
+    "stand",
+    "stretch",
+    "tea",
+    "book",
+    "yawn",
+    "rub",
+    "nap",
+    "curl",
+    "open",
+    "ready",
+    "type",
+    "neck",
+    "tired",
+    "dizzy",
+    "flop",
+    "relief",
+)
 SEQUENCES = {
     "waiting": ("stand",),
     "rest": ("tea", "book", "stretch"),
@@ -75,8 +75,16 @@ class Mood:
             self.phase = next_phase
             self.bag = []
             self.pose = INTRO.get(next_phase, "relief")
-            self.due = now + (
-                1.6 if self.pose in ("dizzy", "neck", "relief", "yawn", "stretch") else 1.0
+            self.due = (
+                now
+                + {
+                    "stretch": 3.55,
+                    "yawn": 3.52,
+                    "relief": 1.86,
+                    "neck": 2.6,
+                    "dizzy": 2.28,
+                    "open": 1.55,
+                }[self.pose]
             )
             self.intro = True
         elif now >= self.due:

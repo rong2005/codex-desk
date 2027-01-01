@@ -1,6 +1,13 @@
 # 版本记录 · Changelog
 
-[简体中文](README.md) · [English](README.en.md) · [v4.0.0](https://github.com/rong2005/codex-desk/releases/tag/v4.0.0)
+[简体中文](README.md) · [English](README.en.md) · [v4.1.0](https://github.com/rong2005/codex-desk/releases/tag/v4.1.0)
+
+## 4.1.0
+
+- 把 16 个白龙娘动作改成实时动画，保留白龙娘原画的脸和笑容，提供独立的眨眼与睡眠闭眼开关。角色会呼吸、摇尾巴、扇翅膀、翻页和打字。切换时从当前姿势连续过渡。
+- 新增[双语动作预览](https://rong2005.github.io/codex-desk/pet.html)，支持单动作循环、连续播放、暂停和变速。Windows 版使用 WebView2 共享缓冲区更新透明窗口。
+- Replaced static poses with 16 live animations using the original portrait throughout. Blinking and sleeping eyelids are opt-in. A single rig drives breathing, blinks, tail swishes, wing beats, page turns and typing. Pose transitions can be interrupted.
+- Added a [bilingual motion studio](https://rong2005.github.io/codex-desk/pet.html?en) with individual loops, a tour, pause and playback speeds. The Windows pet renders through a WebView2 shared buffer.
 
 ## 4.0.0
 

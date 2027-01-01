@@ -2,6 +2,24 @@
 
 [简体中文](../README.md) · [English](../README.en.md)
 
+## 4.1.0
+
+| 检查 / Check | 结果 / Result |
+| --- | --- |
+| 独立动作 / Moving poses | 16 / 16 |
+| 不同动作间的切换和中途打断 / Transitions and interruptions | 240 / 240 |
+| 采样画面 / Sampled frames | 3,488 · 0 clipped or empty samples |
+| Windows 原生窗口 / Native Windows self-check | 86 sampled frames · 4 sizes · 175% DPI |
+| 双语动作预览页 / Motion studio | 16 buttons × 2 languages · pause, speed, tour |
+| 配置与桌宠逻辑 / Configuration and companion tests | 22 + 11 |
+| 设置与看板 / Settings and dashboard | 14 workflows · 576 main + 16 dashboard layouts |
+| 离线 Hook 与会话改动 / Offline hook and settings | 24 + 3 |
+| 中英文推广页 / Website | 16 layouts · 2 videos |
+
+通过 `qa/test_motion.py` 验证固定脸状态的眼部像素在眨眼时刻和睡眠时保持一致，并测试开启眨眼后的眼皮动作、交替落键与睡眠呼吸。每个动作采样 128 帧，检查像素变化和画面边缘。每一对动作检查起始、终点、运动中途打断的参数连续性。Windows 发行版在本次 175% 缩放、看板隐藏的 2.2 秒自检中约为 31 帧/秒。结果会受设备、负载和节能模式影响。双语视频时长各 57.2 秒，使用同一套矢量角色代码。
+
+The canvas test checks that the same portrait keeps its eyes unchanged by default, and verifies the optional eyelids, alternating keystrokes and breathing. It samples 128 frames per pose, checks boundaries and motion, then tests every ordered pair of distinct poses including an interruption. The packaged Windows build rendered around 31 fps over 2.2 seconds with the dashboard hidden at 175% DPI. Results vary with hardware, load and power settings. Both 57.2-second videos use the same character renderer as the app.
+
 ## 4.0.0
 
 Windows x64 · Python 3.12 · WebView2 · 175% desktop DPI

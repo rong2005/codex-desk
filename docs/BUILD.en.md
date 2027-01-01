@@ -21,15 +21,15 @@ The checker build creates `src/guard.zip`. Git ignores this local build artifact
 
 ```powershell
 .\.venv\Scripts\python.exe src\build.py
-Get-FileHash -Algorithm SHA256 -LiteralPath .\dist\CodexDesk-Python-4.0.exe
+Get-FileHash -Algorithm SHA256 -LiteralPath .\dist\CodexDesk-Python-4.1.exe
 ```
 
 The executable includes Python. To check desktop startup, language switching and DPI handling, run the built-in diagnostic in a hidden window.
 
 ```powershell
-Start-Process -FilePath .\dist\CodexDesk-Python-4.0.exe -ArgumentList '--self-check' -WindowStyle Hidden -Wait
+Start-Process -FilePath .\dist\CodexDesk-Python-4.1.exe -ArgumentList '--self-check' -WindowStyle Hidden -Wait
 Get-Content -LiteralPath "$env:TEMP\CodexDesk-self-check.json" -Encoding utf8
-Start-Process -FilePath .\dist\CodexDesk-Python-4.0.exe -ArgumentList '--pet-check' -WindowStyle Hidden -Wait
+Start-Process -FilePath .\dist\CodexDesk-Python-4.1.exe -ArgumentList '--pet-check' -WindowStyle Hidden -Wait
 Get-Content -LiteralPath "$env:TEMP\CodexDesk-pet-check.json" -Encoding utf8
 ```
 
@@ -45,6 +45,7 @@ New-Item -ItemType Directory -Force -Path qa\tmp
 .\.venv\Scripts\python.exe qa\test_ui.py
 .\.venv\Scripts\python.exe qa\test_companion.py
 .\.venv\Scripts\python.exe qa\test_pet_ui.py
+.\.venv\Scripts\python.exe qa\test_motion.py
 .\.venv\Scripts\python.exe qa\screen.py
 .\.venv\Scripts\python.exe qa\preview.py
 ```
@@ -58,3 +59,5 @@ The following integration tests require a local `codex.exe` on PATH with the cor
 ```
 
 [Verification results and scope](QA.md). Do not commit personal settings, credentials, workspace backups or local test logs.
+
+The portable gallery embeds the same renderer as the Windows app. After editing `src/motion.js`, run `python qa/sync_gallery.py` to refresh `docs/pet.html`.

@@ -1,4 +1,4 @@
-"""Windows companion. WinForms owns the sprite. WebView2 renders only the hover inspector."""
+"""Windows companion. WinForms owns the sprite. Shared memory connects the motion canvas and native alpha surface."""
 
 import json
 import os
@@ -19,7 +19,7 @@ BASE = Path(__file__).resolve().parent
 
 def markup():
     html = (BASE / "dashboard.html").read_text("utf8")
-    for k in ("icons.js", "dashboard.js", "dashboard.css"):
+    for k in ("icons.js", "dashboard.js", "dashboard.css", "stage.js", "motion.js"):
         html = html.replace("@@" + k + "@@", (BASE / k).read_text("utf8"))
     return html
 
@@ -146,6 +146,8 @@ class Monitor:
         try:
             a = a or {}
             tid = a.get("id", "")
+            if action == "portrait":
+                return dict(ok=True, value=cp.portrait())
             if action == "sync":
                 self.ready = True
                 if not self.visible or not self.latest:
@@ -201,6 +203,7 @@ class Companion:
         if type(xy) != list or len(xy) != 2 or not all(type(n) == int and abs(n) < 100000 for n in xy):
             xy = None
         self.l = Layer(self.panel, br.settings["size"], xy, br.check)
+        self.l.blink = br.settings.get("blink", False)
         self.l.paint("stand")
         self.due_render = 0
         self.drag = None
@@ -212,7 +215,7 @@ class Companion:
         self.l.f.MouseDown += self.down
         self.l.f.MouseUp += self.up
         self.timer = Timer()
-        self.timer.Interval = 60
+        self.timer.Interval = 15
         self.timer.Tick += self.tick
 
     def start(self):
@@ -275,7 +278,7 @@ class Companion:
             return
         self.drag = None
         self.l.f.Capture = False
-        self.timer.Interval = 60
+        self.timer.Interval = 15
         self.l.resize(self.l.size)
         self.l.paint(self.br.mood.pose)
         try:
@@ -286,7 +289,7 @@ class Companion:
 
     def tick(self, *_):
         try:
-            self.advance()
+            self.advance(self.l.Point(-99999, -99999) if self.br.check else None)
         except Exception:
             log_error()
             self.timer.Stop()
@@ -306,10 +309,12 @@ class Companion:
                 self.up()
                 return
             l.move(pt.X - self.drag[0], pt.Y - self.drag[1])
+            l.paint(b.mood.pose)
             return
         if now >= self.next_check:
             self.next_check = now + 1.5
             old = (l.x, l.y)
+            l.blink = b.settings.get("blink", False)
             l.resize(b.settings["size"])
             if old != (l.x, l.y):
                 l.pose = None
@@ -408,15 +413,64 @@ def run(check=False):
                     ),
                 )
 
+                import zlib
+
+                layer = box[0].l
+
+                def frame(k, stamp):
+                    start = time.monotonic()
+                    sent = False
+
+                    def try_frame():
+                        nonlocal sent
+                        if not sent:
+                            sent = layer.paint(k, stamp)
+                        else:
+                            layer.present()
+
+                    while time.monotonic() - start < 3:
+                        win.native.Invoke(Action(try_frame))
+                        if sent and layer.presented == layer.requested:
+                            return zlib.crc32(layer.raw)
+                        time.sleep(0.005)
+                    raise RuntimeError("Frame timeout " + str(layer.seq.value))
+
+                unique = {}
+                start = time.monotonic()
+                for num, k in enumerate(SPRITES):
+                    hashes = [frame(k, num * 6 + t) for t in (0, 1.55, 1.87, 2.24, 2.55)]
+                    unique[k] = len(set(hashes[1:]))
+                    assert unique[k] == 4 and not layer.hit(layer.x, layer.y)
+                d["sizes"] = []
+                for n in (104, 168, 208, 136):
+                    win.native.Invoke(Action(lambda: layer.resize(n)))
+                    frame("stand", 97 + n / 1000)
+                    assert layer.raw and len(layer.raw) == layer.px * layer.px * 4
+                    d["sizes"].append(layer.px)
+                frame("stand", 98)
+                frame("stand", 100)
+                d.update(
+                    animated=len(unique),
+                    distinct=min(unique.values()),
+                    frames=layer.frames,
+                    seconds=round(time.monotonic() - start, 2),
+                )
+                layer.clock = time.monotonic() - 100
+                # Run the real WinForms clock with the dashboard still hidden.
+                baseline = layer.frames
+                start = time.monotonic()
+                win.native.Invoke(Action(lambda: box[0].timer.Start()))
+                time.sleep(2.2)
+                win.native.Invoke(Action(lambda: box[0].timer.Stop()))
+                d["hiddenFPS"] = round((layer.frames - baseline) / (time.monotonic() - start), 1)
+                assert d["hiddenFPS"] >= 12, d["hiddenFPS"]
+
                 def test():
                     from pet_layer import LAYERED, getstyle
 
-                    l = box[0].l
-                    for k in SPRITES:
-                        l.paint(k)
-                        assert not l.hit(l.x, l.y) and max(l.raw[3::4]) == 255
+                    l = layer
                     d.update(
-                        poses=len(l.cache),
+                        poses=len(unique),
                         width=l.px,
                         layered=bool(getstyle(l.h, -20) & LAYERED),
                         hidden=not win.native.Visible,

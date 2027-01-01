@@ -40,7 +40,7 @@ class Phases(unittest.TestCase):
             poses.append(m.sample(sec, 1200 <= sec < 5300))
         self.assertEqual(set(poses), set(SPRITES))
         self.assertEqual(
-            [poses[i] for i in (0, 119, 120, 600, 1200, 1202, 3000, 4800, 4802, 5300, 5302)],
+            [poses[i] for i in (0, 119, 120, 600, 1200, 1202, 3000, 4800, 4802, 4803, 5300, 5302)],
             [
                 "stand",
                 "stand",
@@ -49,6 +49,7 @@ class Phases(unittest.TestCase):
                 "open",
                 "ready",
                 "neck",
+                "dizzy",
                 "dizzy",
                 "flop",
                 "relief",
@@ -98,7 +99,7 @@ class Startup(unittest.TestCase):
 
     def test_registration_opt_in_reversible(self):
         state = [""]
-        pref = dict(follow=True, show=True, size=168, private=True)
+        pref = dict(follow=True, show=True, size=168, private=True, blink=True)
         with (
             tempfile.TemporaryDirectory() as d,
             mock.patch.object(cp, "get_run", lambda: state[0]),

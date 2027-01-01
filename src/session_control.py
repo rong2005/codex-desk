@@ -58,7 +58,7 @@ class RPC:
             self.ask(
                 "initialize",
                 dict(
-                    clientInfo=dict(name="codex_desk_companion", title="Codex Desk", version="4.0.0"),
+                    clientInfo=dict(name="codex_desk_companion", title="Codex Desk", version="4.1.0"),
                     capabilities={"experimentalApi": True},
                 ),
                 6,
