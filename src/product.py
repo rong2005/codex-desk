@@ -5,8 +5,8 @@ from pathlib import Path
 
 TITLE_ZH = "Codex 配置助手"
 TITLE_EN = "Codex Config Manager"
-VERSION = "4.3.0"
-SHORT = VERSION.rsplit(".", 1)[0]
+VERSION = "4.3.1"
+SHORT = VERSION.removesuffix(".0")
 APP = f"{TITLE_ZH} {SHORT}"
 EN_TITLE = f"{TITLE_EN} {SHORT}"
 PACKAGE = f"Codex-Config-Manager-{VERSION}-Windows-x64"

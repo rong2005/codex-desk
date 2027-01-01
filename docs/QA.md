@@ -2,6 +2,12 @@
 
 [简体中文](../README.md) · [English](../README.en.md)
 
+## 4.3.1
+
+已核对 EXE 内的 10 个图标尺寸，从 16 到 256 像素。中英文主界面与桌宠窗口均通过原生自检。576 组主界面布局和 16 组看板布局通过检查。
+
+Verified all ten embedded Windows icon sizes from 16 to 256 pixels. Both native self-checks, 576 main window layouts and 16 dashboard layouts passed.
+
 ## 4.3.0
 
 新版通过 22 项配置测试、11 项桌宠逻辑测试、14 组界面流程、576 组主界面布局和 16 组会话面板布局检查。EXE 包含两种语言的产品名称和 10 档图标。Windows 原生自检覆盖标题、图标、语言、显示缩放、桌宠绘制和悬停。

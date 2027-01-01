@@ -21,15 +21,15 @@ The checker build creates `src/guard.zip`. Git ignores this local build artifact
 
 ```powershell
 .\.venv\Scripts\python.exe src\build.py
-Get-FileHash -Algorithm SHA256 -LiteralPath .\dist\Codex-Config-Manager-4.3.0-Windows-x64.exe
+Get-FileHash -Algorithm SHA256 -LiteralPath .\dist\Codex-Config-Manager-4.3.1-Windows-x64.exe
 ```
 
 The executable includes Python. To check desktop startup, language switching and DPI handling, run the built-in diagnostic in a hidden window.
 
 ```powershell
-Start-Process -FilePath .\dist\Codex-Config-Manager-4.3.0-Windows-x64.exe -ArgumentList '--self-check' -WindowStyle Hidden -Wait
+Start-Process -FilePath .\dist\Codex-Config-Manager-4.3.1-Windows-x64.exe -ArgumentList '--self-check' -WindowStyle Hidden -Wait
 Get-Content -LiteralPath "$env:TEMP\CodexDesk-self-check.json" -Encoding utf8
-Start-Process -FilePath .\dist\Codex-Config-Manager-4.3.0-Windows-x64.exe -ArgumentList '--pet-check' -WindowStyle Hidden -Wait
+Start-Process -FilePath .\dist\Codex-Config-Manager-4.3.1-Windows-x64.exe -ArgumentList '--pet-check' -WindowStyle Hidden -Wait
 Get-Content -LiteralPath "$env:TEMP\CodexDesk-pet-check.json" -Encoding utf8
 ```
 

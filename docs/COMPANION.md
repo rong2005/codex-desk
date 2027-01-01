@@ -1,6 +1,6 @@
 # GPT 娘桌宠 · Desktop companion
 
-[中文首页](../README.md) · [English home](../README.en.md) · [English guide](#english) · [Windows x64](https://github.com/rong2005/codex-desk/releases/tag/v4.3.0)
+[中文首页](../README.md) · [English home](../README.en.md) · [English guide](#english) · [Windows x64](https://github.com/rong2005/codex-desk/releases/tag/v4.3.1)
 
 ## 简体中文
 
@@ -28,7 +28,7 @@
 
 ### 从旧版升级
 
-在旧版关闭显示和跟随，保存后退出旧版。将 4.3.0 放在固定目录，打开「桌宠与启动」重新启用。程序会记住原来的桌宠位置和偏好。如果旧版保存了关闭眨眼的偏好，请重新勾选并保存。
+在旧版关闭显示和跟随，保存后退出旧版。将 4.3.1 放在固定目录，打开「桌宠与启动」重新启用。程序会记住原来的桌宠位置和偏好。如果旧版保存了关闭眨眼的偏好，请重新勾选并保存。
 
 ### 看板和权限
 
@@ -67,7 +67,7 @@ Idle time begins when the pet opens or all tasks finish. The pet uses the earlie
 
 ### Upgrading from earlier builds
 
-Turn off both options in the old app, save and exit. Put the new EXE in a permanent folder. Re-enable both options in 4.3.0. Your position and preferences are preserved. If a previous version saved blinking as off, enable it once and save.
+Turn off both options in the old app, save and exit. Put the new EXE in a permanent folder. Re-enable both options in 4.3.1. Your position and preferences are preserved. If a previous version saved blinking as off, enable it once and save.
 
 ### Conversations and approvals
 

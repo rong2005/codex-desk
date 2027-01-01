@@ -1,6 +1,11 @@
 # 版本记录 · Changelog
 
-[简体中文](README.md) · [English](README.en.md) · [v4.3.0](https://github.com/rong2005/codex-desk/releases/tag/v4.3.0)
+[简体中文](README.md) · [English](README.en.md) · [v4.3.1](https://github.com/rong2005/codex-desk/releases/tag/v4.3.1)
+
+## 4.3.1
+
+- 换用炭黑底板、浮雕银色终端符号和暗金色旋钮。Windows 程序、会话看板、动作预览和下载页共用这个图标，保留原有配色设置和桌宠原画。
+- New dark graphite icon with a raised brushed silver prompt and a recessed gold control. The Windows app, dashboard, motion preview and downloads now use the same mark. Themes and pet artwork are unchanged.
 
 ## 4.3.0
 

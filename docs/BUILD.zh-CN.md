@@ -21,15 +21,15 @@ py -3.12 -m venv .venv
 
 ```powershell
 .\.venv\Scripts\python.exe src\build.py
-Get-FileHash -Algorithm SHA256 -LiteralPath .\dist\Codex-Config-Manager-4.3.0-Windows-x64.exe
+Get-FileHash -Algorithm SHA256 -LiteralPath .\dist\Codex-Config-Manager-4.3.1-Windows-x64.exe
 ```
 
 生成的 Windows 程序内置 Python。若要验证本地窗口启动、语言切换和 DPI，可在隐藏窗口中执行自检。
 
 ```powershell
-Start-Process -FilePath .\dist\Codex-Config-Manager-4.3.0-Windows-x64.exe -ArgumentList '--self-check' -WindowStyle Hidden -Wait
+Start-Process -FilePath .\dist\Codex-Config-Manager-4.3.1-Windows-x64.exe -ArgumentList '--self-check' -WindowStyle Hidden -Wait
 Get-Content -LiteralPath "$env:TEMP\CodexDesk-self-check.json" -Encoding utf8
-Start-Process -FilePath .\dist\Codex-Config-Manager-4.3.0-Windows-x64.exe -ArgumentList '--pet-check' -WindowStyle Hidden -Wait
+Start-Process -FilePath .\dist\Codex-Config-Manager-4.3.1-Windows-x64.exe -ArgumentList '--pet-check' -WindowStyle Hidden -Wait
 Get-Content -LiteralPath "$env:TEMP\CodexDesk-pet-check.json" -Encoding utf8
 ```
 

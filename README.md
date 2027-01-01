@@ -1,5 +1,5 @@
 <p align="center">
-  <strong>简体中文</strong>　·　<a href="README.en.md">English</a>　·　<a href="https://rong2005.github.io/codex-desk/">产品主页</a>　·　<a href="https://rong2005.github.io/codex-desk/#limits">在线试算</a>　·　<a href="https://github.com/rong2005/codex-desk/releases/tag/v4.3.0">全部下载</a>
+  <strong>简体中文</strong>　·　<a href="README.en.md">English</a>　·　<a href="https://rong2005.github.io/codex-desk/">产品主页</a>　·　<a href="https://rong2005.github.io/codex-desk/#limits">在线试算</a>　·　<a href="https://github.com/rong2005/codex-desk/releases/tag/v4.3.1">全部下载</a>
 </p>
 
 <p align="center">
@@ -7,11 +7,11 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/rong2005/codex-desk/releases/download/v4.3.0/Codex-Config-Manager-4.3.0-Windows-x64.exe"><img src="docs/brand/exe-zh.png" width="290" alt="直接下载 Windows 版 EXE"></a>&nbsp;&nbsp;<a href="https://github.com/rong2005/codex-desk/releases/download/v4.3.0/Codex-Config-Manager-4.3.0-Windows-x64.zip"><img src="docs/brand/zip-zh.png" width="212" alt="下载 Windows x64 便携 ZIP"></a>
+  <a href="https://github.com/rong2005/codex-desk/releases/download/v4.3.1/Codex-Config-Manager-4.3.1-Windows-x64.exe"><img src="docs/brand/exe-zh.png" width="290" alt="直接下载 Windows 版 EXE"></a>&nbsp;&nbsp;<a href="https://github.com/rong2005/codex-desk/releases/download/v4.3.1/Codex-Config-Manager-4.3.1-Windows-x64.zip"><img src="docs/brand/zip-zh.png" width="212" alt="下载 Windows x64 便携 ZIP"></a>
 </p>
 
 <p align="center">
-  <a href="https://github.com/rong2005/codex-desk/releases/tag/v4.3.0"><img src="docs/brand/v4.svg" width="93" alt="v4.3.0"></a> <a href="https://github.com/rong2005/codex-desk/releases/tag/v4.3.0"><img src="docs/brand/badge-win.png" width="140" alt="Windows x64"></a> <a href="docs/BUILD.zh-CN.md"><img src="docs/brand/badge-py.png" width="130" alt="Python 3.12"></a> <a href="LICENSE"><img src="docs/brand/badge-mit.png" width="78" alt="MIT"></a> <a href="README.en.md"><img src="docs/brand/badge-lang.png" width="108" alt="中文 / English"></a>
+  <a href="https://github.com/rong2005/codex-desk/releases/tag/v4.3.1"><img src="docs/brand/v4.svg" width="93" alt="v4.3.1"></a> <a href="https://github.com/rong2005/codex-desk/releases/tag/v4.3.1"><img src="docs/brand/badge-win.png" width="140" alt="Windows x64"></a> <a href="docs/BUILD.zh-CN.md"><img src="docs/brand/badge-py.png" width="130" alt="Python 3.12"></a> <a href="LICENSE"><img src="docs/brand/badge-mit.png" width="78" alt="MIT"></a> <a href="README.en.md"><img src="docs/brand/badge-lang.png" width="108" alt="中文 / English"></a>
 </p>
 
 **Codex 配置助手** 可以为每个项目单独选模型、调子代理数量、改文件权限。保存前能对比新旧设置，改错了可以从备份恢复。想随时看进度，就打开桌宠。原名 Codex Desk，已有项目和备份可以继续使用。
@@ -51,7 +51,7 @@
 
 ## 第一次使用
 
-1. 在 [Releases](https://github.com/rong2005/codex-desk/releases/latest) 下载 **Codex-Config-Manager-4.3.0-Windows-x64.exe**，或下载包含说明和第三方许可的 Windows 压缩包。程序内置 Python，使用 Windows 10/11 x64 和 Microsoft Edge WebView2 Runtime。
+1. 在 [Releases](https://github.com/rong2005/codex-desk/releases/latest) 下载 **Codex-Config-Manager-4.3.1-Windows-x64.exe**，或下载包含说明和第三方许可的 Windows 压缩包。程序内置 Python，使用 Windows 10/11 x64 和 Microsoft Edge WebView2 Runtime。
 2. 左侧选中项目，核对项目名下的配置路径。只改一个项目时选它的文件夹。想为所有未单独设置的项目提供默认值时，选「全局设置」。
 3. 点击「推荐预设」，或手动设置主代理与子代理。选择「预览并保存」查看涉及哪些文件和字段，再确认。打开程序、切换语言和选择预设都不会直接改写 Codex 配置。
 4. 在该项目中新建 Codex 对话。若修改了固定检查，请在 Codex 的 `/hooks` 中审核并信任新规则。旧对话可能保留原来的参数。
