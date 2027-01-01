@@ -12,7 +12,7 @@
 
 https://rong2005.github.io/codex-desk/
 
-[中文 GIF](images/demo-zh.gif) · [中文 MP4](media/demo-zh.mp4) · [中文分享封面](brand/share-zh.png)
+[中文 GIF](images/demo-zh.gif) · [中文 MP4](media/demo-zh.mp4) · [中文分享封面](brand/share-zh.png) · [带二维码的竖版海报](brand/poster-zh.png)
 
 ![中文分享图](brand/share-zh.png)
 
@@ -26,7 +26,7 @@ Watch the 17-second demo and try the calculator.
 
 https://rong2005.github.io/codex-desk/en/
 
-[English GIF](images/demo-en.gif) · [English MP4](media/demo-en.mp4) · [English cover](brand/share-en.png)
+[English GIF](images/demo-en.gif) · [English MP4](media/demo-en.mp4) · [English cover](brand/share-en.png) · [Poster with QR code](brand/poster-en.png)
 
 ![English share image](brand/share-en.png)
 
