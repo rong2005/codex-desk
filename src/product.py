@@ -5,7 +5,7 @@ from pathlib import Path
 
 TITLE_ZH = "Codex 配置助手"
 TITLE_EN = "Codex Config Manager"
-VERSION = "4.4.0"
+VERSION = "4.5.0"
 SHORT = VERSION.removesuffix(".0")
 APP = f"{TITLE_ZH} {SHORT}"
 EN_TITLE = f"{TITLE_EN} {SHORT}"

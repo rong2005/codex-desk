@@ -67,6 +67,23 @@ function draw(){
 function locked(r){
  return r.sub||r.archived||!view.cli||(!view.shared&&(active(r)||r.status==='unconfirmed'))
 }
+function launchLine(r){
+ const e=r.launch||{},upper=x=>esc(String(x||'—').toUpperCase())
+ if(!r.sub)return r.effort==='ultra'&&r.estimate?'<div class="launchLine">'+T('设置 ULTRA · 预计请求 ','ULTRA selected · Expected request ')+upper(r.estimate)+'</div>':''
+ const notes={
+    event:T('启动记录与线程或预期不一致','Launch differs from thread or estimate'),
+    pin:T('与当前固定规则不同','Differs from current pin'),
+    default:T('与当前默认值不同','Differs from current default'),
+    mapped:T('符合预计映射','Expected mapping'),
+    unknown:T('档位不同，请核对','Different effort. Check in Codex')
+ }
+ const alarm=r.alert&&r.alert!=='mapped',target=['pin','default'].includes(r.alert)
+ const text=notes[r.alert]||''
+ const h=T('来自主对话的启动事件。设置可随后变化，规则按当前文件对照。','Recorded by the parent at launch. Thread settings and project rules can change later.')
+ return '<div class="launchLine '+(alarm?'attention':'')+'" title="'+esc(h)+'">'+T('线程 ','Thread ')+upper(r.effort)+' · '+T('启动 ','Launch ')+(e.model&&e.model!==r.model?esc(pretty(e.model))+' ':'')+(e.effort?upper(e.effort):T('未记录','Not recorded'))+
+   (!e.effort&&r.estimate?' · '+T('预计 ','Estimate ')+upper(r.estimate):'')+(text?' · '+text:'')+
+   (target?' · '+esc(pretty(r.target?.model))+' / '+upper(r.target?.effort):'')+'</div>'
+}
 function detail(){
  const r=view.rows[selected],parent=view.rows[root]
  $('focus').hidden=!r||!parent
@@ -75,10 +92,10 @@ function detail(){
  const stat=`<b class="clip" title="${esc(r.name)}">${esc(r.name)}</b>${state(r)}`
  const hint=T('用最近一次请求的 token 数除以对话窗口大小。压缩后等新记录更新。','Last request divided by its context window. After compaction, wait for a new sample.')
  $('single').innerHTML=`<div class="line">${stat}</div><div class="usage" title="${hint}"><span>${T('上下文估算','Context est.')}</span><span class="muted">${short(r.used)} / ${short(r.window)}</span><b>${p===null?'—':p+'%'}</b></div><div class="bar"><i class="${p>=85?'hot':''}" style="width:${Math.min(100,p||0)}%"></i></div>
- <div class="slot">${I('users',14)} ${T('子代理','Agents')} ${parent.working} / ${parent.limit??'—'} · ${T('累计用量','Total tokens')} ${short(r.cumulative)}<span>${I('clock',13)} ${esc(time)}</span></div>`
+ <div class="slot">${I('users',14)} ${T('子代理','Agents')} ${parent.working} / ${parent.limit??'—'} · ${T('累计用量','Total tokens')} ${short(r.cumulative)}<span>${I('clock',13)} ${esc(time)}</span></div>${launchLine(r)}`
  const children=parent.children.length?[root,...parent.children].map(k=>{
    const x=view.rows[k]
-   return `<button data-child="${esc(k)}" class="${k===selected?'pick':''}">${active(x)?'<i class="dot"></i>':''}${k===root?T('主对话','Main'):esc(x.name.slice(0,20))}</button>`
+   return `<button data-child="${esc(k)}" class="${k===selected?'pick':''}">${active(x)?'<i class="dot"></i>':''}${x.alert&&x.alert!=='mapped'?'<span class="attention">⚠ </span>':''}${k===root?T('主对话','Main'):esc(x.name.slice(0,20))}</button>`
  }).join(''):''
  if($('children').dataset.last!==children){$('children').innerHTML=children;$('children').dataset.last=children}
  const sig=JSON.stringify([selected,sign(r),view.models,locked(r),en])

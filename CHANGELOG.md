@@ -1,6 +1,14 @@
 # 版本记录 · Changelog
 
-[简体中文](README.md) · [English](README.en.md) · [v4.4.0](https://github.com/rong2005/codex-desk/releases/tag/v4.4.0)
+[简体中文](README.md) · [English](README.en.md) · [v4.5.0](https://github.com/rong2005/codex-desk/releases/tag/v4.5.0)
+
+## 4.5.0
+
+- 对照所选档位、预计请求和桌宠采集的启动事件。缺失数据单独标注。
+- 新增严格锁定开关、旧版调度兼容选项、可用 token 换算和预设换模确认。
+- 新增可选的子代理线上自检。确认后才使用账号额度。真实对话、项目文件和 Hook 信任状态不在自检范围内。
+
+Compare effort selection, catalog forecasts and recorded launch events. This release adds project pins, a dispatcher compatibility switch, usable-token conversion and a model-change prompt for presets. An optional online check uses account quota after confirmation only.
 
 ## 4.4.0
 

@@ -59,6 +59,8 @@ for f in [
     "appearance.js",
     "appearance.css",
     "app.js",
+    "checks.js",
+    "checks.css",
     "pet_settings.js",
     "pet_settings.css",
     "dashboard.css",

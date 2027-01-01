@@ -6,6 +6,9 @@ import json
 import os
 import sys
 import time
+import secrets
+import threading
+import subcheck
 import traceback
 from pathlib import Path
 
@@ -58,6 +61,8 @@ class Bridge:
         self._options = appearance.load_settings(core.store)
         self._seq = 0
         self._changed = 0
+        self._check = None
+        self._stop_check = threading.Event()
 
     def dispatch(self, action, data=None):
         # Only derived settings go to the UI. No general file or command endpoint.
@@ -77,6 +82,9 @@ class Bridge:
                 "titleTheme",
             ):
                 raise ValueError("自检仅允许读取。")
+            if action == "cancelCheck":
+                self._stop_check.set()
+                return dict(ok=True, value=True)
             if action == "windowsTheme":
                 return dict(ok=True, value=appearance.windows_mode())
             if action == "titleTheme":
@@ -121,6 +129,24 @@ class Bridge:
                     r = c.scan()
                 elif action == "select":
                     r = c.describe(key)
+                elif action == "planCheck":
+                    self._check = None
+                    spec = subcheck.prepare(c, a)
+                    token = secrets.token_hex(24)
+                    self._check = (token, time.monotonic(), a, spec)
+                    r = dict(token=token, **spec)
+                elif action == "runCheck":
+                    ticket, self._check = self._check, None
+                    if (not ticket or ticket[0] != a.get("token") or a.get("quota") is not True
+                            or time.monotonic() - ticket[1] > 180
+                            or subcheck.prepare(c, ticket[2]) != ticket[3]):
+                        raise ValueError("自检确认已失效，请重新开始。")
+                    self._busy = True
+                    self._stop_check.clear()
+                    try:
+                        r = subcheck.verify(c.home, ticket[3], self._stop_check)
+                    finally:
+                        self._busy = False
                 elif action == "preview":
                     r = c.preview(key, a)
                 elif action == "restore":
@@ -186,6 +212,8 @@ def markup(prefs=None):
         "icons.js",
         "strings.js",
         "app.js",
+        "checks.js",
+        "checks.css",
         "motion.js",
         "pet_settings.css",
         "pet_settings.js",
@@ -302,7 +330,10 @@ def main():
                     """(function(){return {state:'checking',bridge:!!window.pywebview?.api?.dispatch, slider:document.getElementById('parallel')?.max||null, title:document.title, windowsize:[innerWidth,innerHeight],loaded:document.querySelectorAll('nav .entry').length, error:document.querySelector('dialog[open] h2')?.textContent||null}})()"""
                 )
                 if ui and ui.get("slider") == "32" and ui.get("bridge") and ui.get("loaded", 0) > 0:
-                    ui["state"] = "ok"
+                    ui["checks"] = win.evaluate_js(
+                        "typeof runCheck==='function' && !!document.querySelector('[data-act=planCheck]') && !!document.querySelector('[data-act=calculate]')"
+                    )
+                    ui["state"] = "ok" if ui["checks"] else "error"
                     ui["dpiV2"] = dpi_kind()
                     ui["windowsMode"] = appearance.windows_mode()
                     ui["appearance"] = win.evaluate_js(

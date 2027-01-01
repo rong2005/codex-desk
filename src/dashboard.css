@@ -71,3 +71,6 @@ footer button{padding:8px 13px;background:var(--paper);border:1px solid var(--li
 @media(max-width:395px){#params{grid-template-columns:1fr 1fr}#params label:first-child{grid-column:1/-1}#meters small{font-size:11px}footer button{font-size:12px;padding:7px}#tools select{max-width:105px}}
 #apply:hover:not(:disabled){color:var(--on-button)}
 button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--accent)}
+
+.launchLine{font-size:12px;color:var(--sub);margin-top:6px;line-height:1.45;overflow-wrap:anywhere}
+.launchLine.attention,.attention{color:var(--warn);font-weight:600}

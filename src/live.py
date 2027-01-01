@@ -8,12 +8,15 @@ import sqlite3
 import threading
 import time
 from collections import defaultdict
+from hooks import detect
 from pathlib import Path
 
 from core import (
     connect,
     linked,
     model_list,
+    request_effort,
+    EFFORTS,
     norm,
     read,
     tomllib,
@@ -23,7 +26,7 @@ from core import (
 VALID_ID = re.compile(r"^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$", re.I)
 TABLES = ("threads", "thread_turns", "thread_spawn_edges")
 META = re.compile(
-    rb'"type"\s*:\s*"(?:token_count|task_started|task_complete|turn_aborted|turn_started|turn_completed|thread_settings_applied|exec_approval_request|apply_patch_approval_request|request_user_input|request_permissions|approval_resolved|request_user_input_response|context_compacted)"'
+    rb'"type"\s*:\s*"(?:SubAgentActivity|subAgentActivity|sub_agent_activity|token_count|task_started|task_complete|turn_aborted|turn_started|turn_completed|thread_settings_applied|exec_approval_request|apply_patch_approval_request|request_user_input|request_permissions|approval_resolved|request_user_input_response|context_compacted)"'
 )
 
 
@@ -100,6 +103,22 @@ def cfg_limit(home, folder, cache):
         val = a.get("max_concurrent_threads_per_session", a.get("max_threads"))
         if type(val) == int:
             limit = val
+    key = ("target", str(folder))
+    if key not in cache:
+        model = effort = None
+        for p in files:
+            opt = cache[p].get("agents")
+            if isinstance(opt, dict):
+                model = opt.get("default_subagent_model", model)
+                effort = opt.get("default_subagent_reasoning_effort", effort)
+        pins = [v[1:3] for p in files for v in detect(cache[p])[0]]
+        if pins:
+            model, effort = pins[-1]
+        cache[key] = {
+            "model": model if isinstance(model, str) and re.fullmatch(r"[A-Za-z0-9._-]{1,90}", model) else "",
+            "effort": effort if effort in EFFORTS else "",
+            "pinned": bool(pins),
+        }
     if any(("enable", str(p)) in cache for p in files):
         if not next(cache["enable", str(p)] for p in reversed(files) if ("enable", str(p)) in cache):
             return 0
@@ -155,8 +174,25 @@ def tail_events(f, previous=0, maxsize=1600000):
 def meta(f, old=None, at=0, depth=1600000):
     data = dict(old or {})
     seen = set()
+    # These events live in the parent rollout. Only keep whitelisted metadata.
+    launches = {}
     for when, a in tail_events(f, at, depth):
         k = a.get("type")
+        if k == "item_completed":
+            item = a.get("item")
+            if (isinstance(item, dict) and item.get("type") in
+                    ("SubAgentActivity", "subAgentActivity", "sub_agent_activity")
+                    and item.get("kind") == "started"):
+                tid = item.get("agent_thread_id") or item.get("agentThreadId")
+                model = item.get("model")
+                effort = item.get("reasoning_effort") or item.get("reasoningEffort")
+                if isinstance(tid, str) and VALID_ID.fullmatch(tid) and len(launches) < 512:
+                    launches.setdefault(tid, {
+                        "model": model if isinstance(model, str) and re.fullmatch(r"[A-Za-z0-9._-]{1,90}", model) else "",
+                        "effort": effort if effort in EFFORTS else "",
+                        "at": int(when or 0),
+                    })
+            continue
         if (
             k in ("task_started", "task_complete", "turn_aborted", "turn_started", "turn_completed")
             and "state" not in seen
@@ -230,8 +266,12 @@ def meta(f, old=None, at=0, depth=1600000):
                     storedApproval=st.get("approval_policy"),
                 )
                 seen.add("reviewer")
-        if len(seen) >= 5:
-            break
+    if launches:
+        for tid, item in (data.get("launches") or {}).items():
+            if len(launches) >= 512:
+                break
+            launches.setdefault(tid, item)
+        data["launches"] = launches
     return data
 
 
@@ -371,6 +411,8 @@ class SessionIndex:
             data = {}
             cfg = {}
             order = []
+            launches, targets = {}, {}
+            selected_parent = edges.get(selected)
             for i, r in enumerate(raw):
                 tid = r["id"]
                 short = tid[-6:]
@@ -395,7 +437,7 @@ class SessionIndex:
                     ts = sec(h[3]) or started
                 if not selected and not ischild and not r.get("archived"):
                     selected = tid
-                deep = tid == selected or edges.get(tid) == selected
+                deep = tid in (selected, selected_parent) or edges.get(tid) == selected
                 more = self.tail(r, deep) if deep or recent or i < 90 or tid in self.cache else {}
                 if more.get("clock", 0) and (
                     not h
@@ -469,7 +511,31 @@ class SessionIndex:
                     limit=cfg_limit(self.home, cwd, cfg) if not ischild or deep else None,
                     cumulative=r.get("tokens_used") if type(r.get("tokens_used")) == int else None,
                 )
+                if more.get("launches"):
+                    launches[tid] = more["launches"]
+                if d["limit"] is not None or not ischild or deep:
+                    targets[tid] = cfg.get(("target", str(cwd)), {})
                 data[tid] = d
+
+            for tid, d in data.items():
+                model = d["model"]
+                effort = d["effort"]
+                forecast = request_effort(self.catalog.get(model), effort) if self.catalog_known else None
+                d["estimate"] = forecast
+                if not d["sub"]:
+                    continue
+                launch = launches.get(d["parent"], {}).get(tid, {})
+                target = targets.get(d["parent"], {})
+                d["launch"] = launch
+                d["target"] = target
+                if ((launch.get("model") and model and launch["model"] != model)
+                        or (launch.get("effort") and forecast and launch["effort"] != forecast)):
+                    d["alert"] = "event"
+                elif ((target.get("model") and model and target["model"] != model)
+                        or (target.get("effort") and effort and target["effort"] != effort)):
+                    d["alert"] = "pin" if target.get("pinned") else "default"
+                elif launch.get("effort") and effort and launch["effort"] != effort:
+                    d["alert"] = "mapped" if forecast == launch["effort"] else "unknown"
 
             def all_children(k):
                 found = set()

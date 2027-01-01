@@ -18,7 +18,7 @@ RUN_NAME = "CodexDeskCompanion"
 STORE = Path(os.getenv("LOCALAPPDATA", str(Path.home()))) / "CodexDesk"
 PREFS = "companion-v4.json"
 # Keep a running 4.0 editor intact during upgrades. The pet and watcher remain singletons.
-EDITOR_ROLE = "main_4_4"
+EDITOR_ROLE = "main_4_5"
 NO_WINDOW = getattr(subprocess, "CREATE_NO_WINDOW", 0)
 kernel = ct.WinDLL("kernel32", use_last_error=True)
 

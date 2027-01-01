@@ -79,6 +79,16 @@ const errors={
 '检查程序校验失败，请检查已有文件。':'The installed hook failed validation. Check the existing files.',
 '请保留自定义 Hook 的原始表结构。':'The custom hook table cannot be rewritten automatically.',
 '检查程序':'Hook','启动检查 Hook':'Launch hook','子代理调度指令':'Delegation guide','已有规则':'Existing rules','未管理':'Unmanaged','移除托管段落':'Remove managed section','命令临时目录':'Command temp folder','成果保存规则':'Output rule','项目目录':'Project folder','outputs 与 work':'outputs and work','无':'None','未设置':'Not set','默认':'Default','开启':'On','关闭':'Off','恢复整个文件':'Restore file','当前版本':'Current version','保存前不存在，将撤销创建':'Remove newly created file','已登记':'Registered','桌面端':'Desktop','会话目录':'Session folder','工作树':'Worktree','手动添加':'Added manually','父目录':'Parent','用户配置':'User settings','全局':'Global','上级项目':'Parent project','检查子代理':'Check subagents','自动':'Auto',
+'模型列表缺失或已变化，请在 Codex 刷新模型后重新扫描。':'The catalog is missing or changed. Refresh models in Codex and rescan.',
+'请先启用子代理。':'Enable subagents first.',
+'请先选择可用的主模型、子模型和推理档位。':'Select available primary and subagent models and efforts first.',
+'请先启用新版调度，再运行子代理自检。':'Enable the new dispatcher before checking this primary.',
+'自检确认已失效，请重新开始。':'The confirmation expired. Start the check again.',
+'新版子代理调度':'New agent dispatcher',
+'当前配置禁用了 Hook，请先在 Codex 中核对设置。':'Hooks are disabled in this configuration. Check the setting in Codex first.',
+'上级固定规则与所选模型或档位冲突，请先统一两处设置。':'An inherited hook pins a different model or effort. Match both rules before saving.',
+'新版调度将在新对话中生效。建议保存后执行一次子代理自检。':'New chats will use the new dispatcher. Run a subagent check after saving.',
+'主模型使用旧版调度，可能无法派发子代理。可在模型分配中启用新版调度。':'This primary uses the legacy dispatcher and may not start agents. Enable the new dispatcher under Agents.',
 '主代理模型':'Primary model','主代理推理':'Primary effort','上下文窗口':'Context window','自动压缩阈值':'Compaction threshold','启用子代理':'Subagents','并发上限':'Concurrency limit','子代理模型':'Subagent model','子代理推理':'Subagent effort','沙箱范围':'Sandbox','审批策略':'Approvals','工作区联网':'Workspace network'
 }
 function localize(value){

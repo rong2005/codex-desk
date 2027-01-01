@@ -341,6 +341,12 @@ class Center:
                 notes.append("未找到该目录的直接信任记录。Codex 只加载受信任项目的本地设置。")
             if len(deps) > 1:
                 notes.append("存在上级项目配置。已按目录层级估算继承值，请注意实际工作区根目录。")
+        inherited = [list(mark[1:3]) for f in deps for mark in hooks.detect(docs[f])[0]]
+        hook_disabled = False
+        for layer in docs.values():
+            value = nested(layer, "features.hooks")
+            if type(value) is bool:
+                hook_disabled = not value
         if len(marks) > 1:
             notes.append("检测到多条固定规则，已停用自动同步。")
         if (
@@ -407,6 +413,8 @@ class Center:
             roles=roles,
             guardKind=guard_kind,
             guardMissing=guard_missing,
+            inheritedLocks=inherited,
+            hooksDisabled=hook_disabled,
             lock=list(marks[0][1:3]) if len(marks) == 1 else [],
             mode=("lock" if marks else "guide" if marker else "config"),
             syncAllowed=len(marks) < 2
@@ -487,6 +495,7 @@ class Center:
             raise ValueError("磁盘上的文件已更改，请重新扫描再编辑。")
         patchset = client.get("changes", {})
         valid_patch(patchset, self.catalog)
+        patchset = dict(patchset)
         if v["profile"] and SB in patchset or v["customApproval"] and AP in patchset:
             raise ValueError("已有细分权限策略，已保留原配置。")
         if v["profile"] and client.get("full"):
@@ -497,6 +506,20 @@ class Center:
             raise ValueError("无效选项。")
         if key == "global" and mode != v["mode"]:
             raise ValueError("仅项目可生成调度指令。")
+        if mode == "lock" and key != "global" and (
+            mode != v["mode"] or client.get("migrate") or {SM, SE, N, EN, V2}.intersection(patchset)
+        ):
+            # Materialize both fields locally, even if they were inherited at selection time.
+            local = {**v["local"], **patchset}
+            effective = {**v["parent"], **{k: x for k, x in local.items() if x is not None}}
+            _, _, sm, se = resolved_agents(effective, self.catalog)
+            if sm not in self.catalog or se not in self.catalog[sm]["levels"]:
+                raise ValueError("请先明确选择可用的子代理模型与推理档位。")
+            if v["hooksDisabled"]:
+                raise ValueError("当前配置禁用了 Hook，请先在 Codex 中核对设置。")
+            if any(pair != [sm, se] for pair in v["inheritedLocks"]):
+                raise ValueError("上级固定规则与所选模型或档位冲突，请先统一两处设置。")
+            patchset.update({SM: sm, SE: se})
         if not v["dirsAllowed"] and folders != v["folders"]:
             raise ValueError("已有目录规则，无法自动覆盖。")
         try:
@@ -628,6 +651,11 @@ class Center:
             and modified.intersection({SM, SE, EN, N})
         ):
             warn.append("高并发和 Ultra 可能快速消耗额度。保存只设置上限，不会创建子代理。")
+        if V2 in modified and current.get(V2):
+            warn.append("新版调度将在新对话中生效。建议保存后执行一次子代理自检。")
+        if (current.get(EN, True) and self.catalog.get(current.get(M), {}).get("agentVersion") == "v1"
+                and not current.get(V2) and modified.intersection({V2, M, EN, N, SM, SE})):
+            warn.append("主模型使用旧版调度，可能无法派发子代理。可在模型分配中启用新版调度。")
         if key == "global":
             warn.append("影响所有沿用这些默认值的本地会话。明确的项目设置和当前会话选择可能优先。")
         if not result:

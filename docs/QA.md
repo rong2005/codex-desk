@@ -2,6 +2,24 @@
 
 [简体中文](../README.md) · [English](../README.en.md)
 
+## 4.5.0
+
+使用 Windows x64、Codex CLI 0.180.0-alpha.5.1 和临时配置测试。8 款可见模型共 46 种档位组合，不含 6.3。客户端测试使用本机模拟响应，无新增付费模型调用。此前 4.4 的线上结果未计入本轮。
+
+| 范围 / Scope | 结果 / Results |
+| --- | --- |
+| 全局及项目写回 / Global and project round trips | 46 + 46 |
+| 非法输入拦截 / Invalid saves rejected | 36 + 36 |
+| 已有对话切换及重开 / Change and resume | 46 |
+| 默认调度与严格锁定 / Default and pinned launches | 46 + 46 |
+| 错模型、错档位或继承全部历史 / Invalid launches blocked | 138 |
+| 自检流程 / Check protocol | 46 + 5 with a legacy primary and the new dispatcher |
+| 默认窗口和自定义窗口 / Default and custom contexts | 8 + 8 |
+
+In this client build, five Ultra combinations yielded `xhigh` and one yielded `max`. The app labels estimates separately from launch events. These checks use loopback fixtures. They do not measure server reasoning budgets, saturate 32 slots or fill an 828K context. The optional online check uses your quota only after confirmation.
+
+Run `qa/test_checks.py` for the isolated UI and confirmation tests. The mock replaces the quota-using function. The two language variants cover the preset picker, cancellation, window conversion, inline Max action, dispatcher, strict pin, confirmation and failure states. Both packaged Windows views passed their startup checks.
+
 ## 4.4.0
 
 在 Windows 深色环境中验证了 EXE 的跟随系统、浅色和深色三种模式。系统切换由隔离测试模拟，包括应用模式和任务栏模式不一致的情况。未修改本机 Windows 主题。测试覆盖配色预览、取消、恢复默认、手动覆盖、旧版迁移、自选色输入校验、重启后读回、未保存的项目草稿和桌宠看板。

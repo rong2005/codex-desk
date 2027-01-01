@@ -1,0 +1,22 @@
+.checkPanel{margin-top:12px}
+.checkLine,.estimate,.measure>div,.targetTokens{display:flex;align-items:center;gap:8px 15px;flex-wrap:wrap;justify-content:space-between}
+.estimate{justify-content:flex-start;font-size:13px;color:var(--hint);gap:4px 16px}
+.estimate span{white-space:nowrap}.estimate b,.calcOutput b{color:var(--accent);font-weight:650}
+.estimate i{font-style:normal}.estimate small,.checkLine small,.checkNote{color:var(--hint);font-size:13px;line-height:1.55}
+.checkNote{display:block;margin-top:6px}.checkLine>div:first-child{flex:1 1 270px;min-width:0}
+.checkLine>.ops{flex-wrap:wrap}.checkLine>.switch,.checkLine>.ops,.checkLine>.btn{margin-left:auto}
+.pinLine,.dispatchLine{border-top:1px solid var(--hair);margin-top:11px;padding-top:11px;font-size:14px}
+.checkLine b+small{display:block;margin-top:2px}.dispatchLine.legacy{padding:11px 14px;background:var(--gold);color:var(--warn);border:none;border-radius:10px}
+.choices{display:flex;flex-wrap:wrap;gap:12px}.choices>div{display:flex;flex-direction:column;justify-content:space-between;flex:1 1 210px;gap:14px;padding:16px;background:var(--wash);border-radius:13px;border:1px solid var(--line);min-width:0;overflow-wrap:anywhere}
+.choices strong{font-size:17px}.choices button{white-space:normal;height:auto;min-height:40px}
+.measure,.calcOutput,.targetTokens input{padding:12px 15px;border:1px solid var(--line);background:var(--wash);border-radius:12px;margin:15px 0}
+.measure>div{padding:8px 0;color:var(--hint)}.measure>div+div{border-top:1px solid var(--hair)}
+.measure b{color:var(--ink);word-break:break-word}
+.targetTokens input{margin:0;color:var(--ink);font:inherit;max-width:100%}
+.calcOutput{font-variant-numeric:tabular-nums}
+#effective{line-height:1.6;overflow-wrap:anywhere}
+#effective b{white-space:nowrap}
+#effective .windowFix{display:inline;margin-left:8px;font-weight:600;text-decoration:underline;color:var(--accent)}
+#desk .windowOps{flex-wrap:wrap;row-gap:4px}
+#desk .rulerow .select{flex-shrink:0}
+.checkNote .txt{margin-left:8px;font-weight:650;white-space:nowrap}

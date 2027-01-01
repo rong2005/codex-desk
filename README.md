@@ -1,5 +1,5 @@
 <p align="center">
-  <strong>简体中文</strong>　·　<a href="README.en.md">English</a>　·　<a href="https://rong2005.github.io/codex-desk/">产品主页</a>　·　<a href="https://rong2005.github.io/codex-desk/#limits">在线试算</a>　·　<a href="https://github.com/rong2005/codex-desk/releases/tag/v4.4.0">全部下载</a>
+  <strong>简体中文</strong>　·　<a href="README.en.md">English</a>　·　<a href="https://rong2005.github.io/codex-desk/">产品主页</a>　·　<a href="https://rong2005.github.io/codex-desk/#limits">在线试算</a>　·　<a href="https://github.com/rong2005/codex-desk/releases/tag/v4.5.0">全部下载</a>
 </p>
 
 <p align="center">
@@ -7,14 +7,26 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/rong2005/codex-desk/releases/download/v4.4.0/Codex-Config-Manager-4.4.0-Windows-x64.exe"><img src="docs/brand/exe-zh.png" width="290" alt="直接下载 Windows 版 EXE"></a>&nbsp;&nbsp;<a href="https://github.com/rong2005/codex-desk/releases/download/v4.4.0/Codex-Config-Manager-4.4.0-Windows-x64.zip"><img src="docs/brand/zip-zh.png" width="212" alt="下载 Windows x64 便携 ZIP"></a>
+  <a href="https://github.com/rong2005/codex-desk/releases/download/v4.5.0/Codex-Config-Manager-4.5.0-Windows-x64.exe"><img src="docs/brand/exe-zh.png" width="290" alt="直接下载 Windows 版 EXE"></a>&nbsp;&nbsp;<a href="https://github.com/rong2005/codex-desk/releases/download/v4.5.0/Codex-Config-Manager-4.5.0-Windows-x64.zip"><img src="docs/brand/zip-zh.png" width="212" alt="下载 Windows x64 便携 ZIP"></a>
 </p>
 
 <p align="center">
-  <a href="https://github.com/rong2005/codex-desk/releases/tag/v4.4.0"><img src="docs/brand/v4.svg" width="93" alt="v4.4.0"></a> <a href="https://github.com/rong2005/codex-desk/releases/tag/v4.4.0"><img src="docs/brand/badge-win.png" width="140" alt="Windows x64"></a> <a href="docs/BUILD.zh-CN.md"><img src="docs/brand/badge-py.png" width="130" alt="Python 3.12"></a> <a href="LICENSE"><img src="docs/brand/badge-mit.png" width="78" alt="MIT"></a> <a href="README.en.md"><img src="docs/brand/badge-lang.png" width="108" alt="中文 / English"></a>
+  <a href="https://github.com/rong2005/codex-desk/releases/tag/v4.5.0"><img src="docs/brand/v4.svg" width="93" alt="v4.5.0"></a> <a href="https://github.com/rong2005/codex-desk/releases/tag/v4.5.0"><img src="docs/brand/badge-win.png" width="140" alt="Windows x64"></a> <a href="docs/BUILD.zh-CN.md"><img src="docs/brand/badge-py.png" width="130" alt="Python 3.12"></a> <a href="LICENSE"><img src="docs/brand/badge-mit.png" width="78" alt="MIT"></a> <a href="README.en.md"><img src="docs/brand/badge-lang.png" width="108" alt="中文 / English"></a>
 </p>
 
 **Codex 配置助手** 可以为每个项目单独选模型、调子代理数量、改文件权限。保存前能对比新旧设置，改错了可以从备份恢复。想随时看进度，就打开桌宠。原名 Codex Desk，已有项目和备份可以继续使用。
+
+## 4.5 · 核对子代理的实际启动档位
+
+在「模型与并发」页选择主模型和子模型。界面分别显示所选档位与预计请求值。**Ultra** 可以自动分工，部分模型的启动事件会显示 `xhigh` 或 `max`。需要明确请求 `max` 时，可以直接点「子代理改用 Max」。
+
+- **保留模型**　选 Luna 后再点「32 × Ultra」，可以保留 Luna 并使用 32 × Max，也可明确选择另一款模型。取消会保留原设置。
+- **严格锁定**　把模型与档位固定在项目里。变更后在 Codex 的 `/hooks` 审核规则。Hook 拦截不符合规则的启动参数，后续档位转换由 Codex 决定。
+- **按可用量换算**　有效比例为 95% 时，输入目标 828,400，助手会填入原始窗口 872,000。若主模型采用旧版调度，如部分版本的 GPT-5.6 Luna，可在此页开启「新版调度」。
+- **子代理自检**　确认后通过本机 Codex 账号启动临时只读对话，派一个子代理回复随机测试码。会消耗额度。测试使用当前选择和空目录，不读取所选项目的对话内容，也不验证该项目的 Hook 信任状态。
+- **桌宠看板**　选中子代理，查看线程档位、启动事件和当前规则的差异。缺少事件时显示「未记录」。[查看看板示例](docs/images/launch-zh.png)
+
+[![选择保留 Luna，或确认更换支持 Ultra 的模型](docs/images/checks-zh.png)](docs/images/checks-zh.png)
 
 ## 跟随系统，或自己选一套配色
 
@@ -61,7 +73,7 @@
 
 ## 第一次使用
 
-1. 在 [Releases](https://github.com/rong2005/codex-desk/releases/latest) 下载 **Codex-Config-Manager-4.4.0-Windows-x64.exe**，或下载包含说明和第三方许可的 Windows 压缩包。程序内置 Python，使用 Windows 10/11 x64 和 Microsoft Edge WebView2 Runtime。
+1. 在 [Releases](https://github.com/rong2005/codex-desk/releases/latest) 下载 **Codex-Config-Manager-4.5.0-Windows-x64.exe**，或下载包含说明和第三方许可的 Windows 压缩包。程序内置 Python，使用 Windows 10/11 x64 和 Microsoft Edge WebView2 Runtime。
 2. 左侧选中项目，核对项目名下的配置路径。只改一个项目时选它的文件夹。想为所有未单独设置的项目提供默认值时，选「全局设置」。
 3. 点击「推荐预设」，或手动设置主代理与子代理。选择「预览并保存」查看涉及哪些文件和字段，再确认。打开程序、切换语言和选择预设都不会直接改写 Codex 配置。
 4. 在该项目中新建 Codex 对话。若修改了固定检查，请在 Codex 的 `/hooks` 中审核并信任新规则。旧对话可能保留原来的参数。
@@ -100,7 +112,7 @@
 
 - **仅默认值**会写入 `config.toml`。启动时显式指定的参数或自定义角色可以覆盖默认值。
 - **同步项目指令**会维护 `AGENTS.md` 中带标记的段落。新生成的说明使用当前界面语言。
-- **固定档位**会安装本机 Python 检查程序，校验子代理模型、档位和上下文继承方式。已有规则只在确认更改后更新。旧版用户可选择「换用内置 Python 检查」单独迁移。
+- **严格锁定**会安装本机 Python 检查程序，校验子代理模型、档位和上下文继承方式。已有规则只在确认更改后更新。旧版用户可选择「修复或更新检查程序」单独迁移。
 - 配置助手读取本机目录和配置，项目扫描只查询会话的工作目录列。启用[桌宠](docs/COMPANION.md)后还会在本机读取标题、任务状态、会话设置和 token 用量。应用本身不发起模型请求。项目配置位于 `.codex/config.toml`，用户配置位于 `CODEX_HOME` 下，默认是 `%USERPROFILE%\.codex`。
 - 备份位于对应配置目录的 `backups/CodexDesk`。**备份可能含有私密信息，请勿提交到公开仓库。** 完全访问允许在项目外读写文件及联网，请仅在可信环境中使用。
 

@@ -98,6 +98,14 @@ def check_panel(browser, lang):
     data["ui"].update(
         palette="garnet" if lang == "zh" else "silver", theme="dark" if lang == "zh" else "light"
     )
+    demo_children = data["rows"][data["order"][0]]["children"]
+    data["rows"][demo_children[0]].update(
+        launch=dict(model="gpt-6.2-astra", effort="xhigh"), model="gpt-6.2-astra",
+        effort="ultra", estimate="xhigh", alert="mapped",
+    )
+    data["rows"][demo_children[2]].update(
+        launch=dict(model="gpt-6.2-sol", effort="low"), alert="event"
+    )
     log = []
     errors = []
 
@@ -124,7 +132,14 @@ def check_panel(browser, lang):
         "Array.from(document.querySelectorAll('[data-child]')).every(b=>b.scrollWidth<=b.clientWidth+1)"
     )
     page.screenshot(path=qa / f"panel-{lang}.png")
+    page.locator("[data-child]").nth(1).click()
+    assert "XHIGH" in page.locator(".launchLine").inner_text()
+    assert "ULTRA" in page.locator(".launchLine").inner_text()
+    page.screenshot(path=qa / f"launch-{lang}.png")
+    page.locator("[data-child]").nth(3).click()
+    assert "LOW" in page.locator(".launchLine.attention").inner_text()
     page.locator("[data-child]").nth(2).click()
+    assert ("未记录" if lang == "zh" else "Not recorded") in page.locator(".launchLine").inner_text()
     assert page.locator("#model").is_disabled()
     assert page.locator("#effort").input_value() == "max"
     page.locator("[data-root]").nth(1).click()

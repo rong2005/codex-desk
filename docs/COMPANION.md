@@ -1,6 +1,6 @@
 # GPT 娘桌宠 · Desktop companion
 
-[中文首页](../README.md) · [English home](../README.en.md) · [English guide](#english) · [Windows x64](https://github.com/rong2005/codex-desk/releases/tag/v4.4.0)
+[中文首页](../README.md) · [English home](../README.en.md) · [English guide](#english) · [Windows x64](https://github.com/rong2005/codex-desk/releases/tag/v4.5.0)
 
 ## 简体中文
 
@@ -28,7 +28,7 @@
 
 ### 从旧版升级
 
-在旧版关闭显示和跟随，保存后退出旧版。将 4.4.0 放在固定目录，打开「桌宠与启动」重新启用。程序会记住原来的桌宠位置和偏好。如果旧版保存了关闭眨眼的偏好，请重新勾选并保存。
+在旧版关闭显示和跟随，保存后退出旧版。将 4.5.0 放在固定目录，打开「桌宠与启动」重新启用。程序会记住原来的桌宠位置和偏好。如果旧版保存了关闭眨眼的偏好，请重新勾选并保存。
 
 ### 看板和权限
 
@@ -38,6 +38,8 @@
 - 设置通过本机 Codex CLI 的 app-server 接口提交，成功后核对记录。若会话仍在运行且没有可用的共享服务、被其他窗口占用或版本不支持，请使用 **转到对话**。归档对话和子代理只读。仅当本机有可用的模型目录时才能选择对应的模型与推理档位。
 
 ### 隐私和停用
+
+点击子代理名称查看「线程」和「启动」。看板只提取父对话中与子代理编号匹配的启动事件。没有事件时标记「未记录」。估算值取自当前本机模型目录，规则按当前项目文件对照，历史设置可能已经改变。启动档位无法反推出服务端内部推理预算。
 
 桌宠读取 `CODEX_HOME` 下的本地状态库、会话历史、最近用量和任务事件，以及项目并发配置。标题可能包含首条提示的文字。录屏时建议勾选 **隐藏对话与项目名称**。看板不会展示对话正文。软件不上传这些记录，不会自动提交模型任务。桌宠偏好和位置保存在 `%LOCALAPPDATA%\CodexDesk`。
 
@@ -67,7 +69,7 @@ Idle time begins when the pet opens or all tasks finish. The pet uses the earlie
 
 ### Upgrading from earlier builds
 
-Turn off both options in the old app, save and exit. Put the new EXE in a permanent folder. Re-enable both options in 4.4.0. Your position and preferences are preserved. If a previous version saved blinking as off, enable it once and save.
+Turn off both options in the old app, save and exit. Put the new EXE in a permanent folder. Re-enable both options in 4.5.0. Your position and preferences are preserved. If a previous version saved blinking as off, enable it once and save.
 
 ### Conversations and approvals
 
@@ -81,3 +83,8 @@ Turn off both options in the old app, save and exit. Put the new EXE in a perman
 The pet reads local state and history databases, recent usage and task events under `CODEX_HOME`, plus project concurrency settings. Titles can include part of a first prompt. Turn on **Hide chat and project names** before sharing a screen. The dashboard does not show message bodies. The app does not upload records or start model tasks automatically. Preferences and position are stored in `%LOCALAPPDATA%\CodexDesk`.
 
 **Start with Codex** registers `CodexDeskCompanion` under `HKCU\Software\Microsoft\Windows\CurrentVersion\Run` for the current user. The `--watch-codex` process checks the same Windows session about every three seconds. Turn off the option and save to remove the registration. Turn off both switches before moving or deleting the EXE. Re-enable them at its new location. Administrator access is unnecessary.
+
+
+### Launch records in 4.5
+
+Select a child in the dashboard. The thread setting and the launch event from its parent are shown separately. The app matches thread IDs and labels absent events as unrecorded. Estimates come from the current local catalog. Current project rules may differ from historical settings. The event does not measure the server’s internal reasoning budget.

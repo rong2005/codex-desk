@@ -18,6 +18,7 @@ M = "model"
 E = "model_reasoning_effort"
 W = "model_context_window"
 C = "model_auto_compact_token_limit"
+V2 = "features.multi_agent_v2"
 EN = "agents.enabled"
 N = "agents.max_concurrent_threads_per_session"
 LEG = "agents.max_threads"
@@ -32,6 +33,7 @@ LABELS = {
     W: "上下文窗口",
     C: "自动压缩阈值",
     EN: "启用子代理",
+    V2: "新版子代理调度",
     N: "并发上限",
     SM: "子代理模型",
     SE: "子代理推理",
@@ -154,7 +156,7 @@ def values(doc):
         for k in LABELS
         if (
             type(nested(doc, k))
-            in ((int,) if k in (N, W, C) else (bool,) if k in (EN, NET) else (str,))
+            in ((int,) if k in (N, W, C) else (bool,) if k in (EN, NET, V2) else (str,))
         )
     }
     if N not in data and type(nested(doc, LEG)) is int:
@@ -211,7 +213,17 @@ def model_list(home):
         pct = i.get("effective_context_window_percent")
         if type(pct) != int or not 0 < pct <= 100:
             pct = 100
+        # A preset is not a recorded event. Only predict a target for known catalog shapes.
+        v = i.get("multi_agent_version")
+        version = v if v in ("v1", "v2") else None
+        request = i.get("multi_agent_reasoning_effort")
+        if request is None and version == "v2":
+            request = "max"
+        if "ultra" not in levels or request not in levels or request in ("ultra", "persistent"):
+            request = None
         got[k] = {
+            "agentVersion": version,
+            "ultraRequest": request,
             "slug": k,
             "name": i["display_name"] if isinstance(i.get("display_name"), str) else k,
             "levels": levels,
@@ -235,6 +247,23 @@ def model_list(home):
             pct=95,
         )
     }, False
+
+
+def request_effort(info, effort):
+    """Estimate from current catalog metadata. Never use a forecast as launch evidence."""
+    if not info or effort not in info.get("levels", ()) or effort == "persistent":
+        return None
+    return info.get("ultraRequest") if effort == "ultra" else effort
+
+
+def resolved_agents(v, catalog):
+    main = v.get(M)
+    primary_effort = v.get(E) or catalog.get(main, {}).get("default")
+    sub = v.get(SM) or main
+    sub_effort = v.get(SE) or (
+        catalog.get(sub, {}).get("default") if v.get(SM) else primary_effort
+    )
+    return main, primary_effort, sub, sub_effort
 
 
 def guide(n, m, e, language="zh"):

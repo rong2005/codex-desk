@@ -3,7 +3,7 @@ const M='model',E='model_reasoning_effort',W='model_context_window',C='model_aut
 let data=null,cur=null,entry=null,tab='model',mode='config',migrate=false,dirs=false,changes={},dirty=false,seq=0,serial=0,spin=false,op=false,advanced=false,historyOpen=false,fold=false,timer=null,pending=null,saveToken='',afterCheck=false,boot=false,dialogType='',issue=null,scanTime=''
 const dlg=$('modal'),fmt=n=>Number(n).toLocaleString('en-US'),short=n=>n>=1000?Number((n/1000).toFixed(2))+'K':String(n)
 const dis=v=>v?'disabled':''
-const names=()=>({[M]:T('主代理模型','Primary model'),[E]:T('主代理推理','Primary effort'),[SM]:T('子代理模型','Subagent model'),[SE]:T('子代理推理','Subagent effort'),[EN]:T('启用子代理','Enable subagents'),[N]:T('并发上限','Concurrency'),[W]:T('上下文窗口','Context window'),[C]:T('自动压缩阈值','Compaction threshold'),[SB]:T('文件权限','File access'),[AP]:T('命令审批','Approvals'),[NET]:T('工作区联网','Workspace network')})
+const names=()=>({[M]:T('主代理模型','Primary model'),[E]:T('主代理推理','Primary effort'),[SM]:T('子代理模型','Subagent model'),[SE]:T('子代理推理','Subagent effort'),[EN]:T('启用子代理','Enable subagents'),[V2]:T('新版子代理调度','New dispatcher'),[N]:T('并发上限','Concurrency'),[W]:T('上下文窗口','Context window'),[C]:T('自动压缩阈值','Compaction threshold'),[SB]:T('文件权限','File access'),[AP]:T('命令审批','Approvals'),[NET]:T('工作区联网','Workspace network')})
 const tags=()=>({low:T('低 · Low','Low'),medium:T('中 · Medium','Medium'),high:T('高 · High','High'),xhigh:T('特高 · Extra High','Extra High'),max:T('最高 · Max','Max'),ultra:'Ultra',persistent:T('持续 · Persistent','Persistent')})
 const sand=()=>({'read-only':T('只读','Read only'),'workspace-write':T('工作区读写','Workspace write'),'danger-full-access':T('完全访问','Full access')})
 const approvals=()=>({'on-request':T('按需审批','On request'),never:T('从不询问','Never ask')})
@@ -135,7 +135,11 @@ function nHint(){
 function effective(){
  const n=size(),i=info(false)
  if(!n||!i.maximum)return T('没查到模型上限。请先在 Codex 里核对，再填入 token 数。','Model limit unavailable. Check the token limit in Codex before entering it.')
- return T(`按模型的 ${i.pct}% 折算，每次请求预计可用 <b>${fmt(Math.floor(n*i.pct/100))}</b> tokens。`,`About <b>${fmt(Math.floor(n*i.pct/100))}</b> tokens per request at ${i.pct}%.`)
+ const raw=fmt(n),usable=fmt(Math.floor(n*i.pct/100))
+ const corrected=n===Math.floor(i.maximum*i.pct/100)&&n!==i.maximum
+ const active=enabled()&&info(true).pct&&(info(true).pct!==i.pct||(!val(W)&&info(true).window!==n))
+ const child=active?T(' · 子代理可用 ',' · Subagent usable ')+fmt(Math.floor((val(W)??info(true).window)*info(true).pct/100)):''
+ return T(`原始 <b>${raw}</b> × ${i.pct}% → 预计可用 <b>${usable}</b> tokens`,`Raw <b>${raw}</b> × ${i.pct}% → usable <b>${usable}</b> tokens`)+child+(corrected?btn('maxWindow',T('改为可用 ','Use ')+raw+T('',' usable'),'','windowFix'):'')
 }
 function issues(){
  let notes=[]
@@ -145,6 +149,10 @@ function issues(){
     const e=effort(sub),i=info(sub)
     if(i.levels&&e&&!i.levels.includes(e))notes.push(T((sub?'子代理':'主代理')+'不支持所选档位，请重新选择。',(sub?'Subagent':'Primary')+' effort is unsupported. Select another effort.'))
  }
+ if(enabled()&&mode==='lock'&&cur.hooksDisabled)notes.push(T('当前配置禁用了 Hook，严格锁定无法执行。','Hooks are disabled. The pin cannot run.'))
+ if(enabled()&&cur.inheritedLocks?.some(([m,e])=>m!==model(true)||e!==effort(true)))notes.push(T('上级固定规则与所选子代理不同，请核对上级配置。','An inherited pin differs from this subagent. Review the parent configuration.'))
+ if(enabled()&&val(W)&&info(true).maximum&&val(W)>info(true).maximum)notes.push(T('设定的窗口超过子代理的模型上限，请核对可用量。','The window exceeds the subagent limit. Check the usable context.'))
+ if(data.cache&&model(true)&&!info(true).levels)notes.push(T('该子模型不在当前目录中，请重新选择。','The subagent model is missing from the catalog. Choose another model.'))
  if(val(W)>cap()&&info(false).maximum)notes.push(T('窗口超过模型上限，可点“使用上限”修正。','Window exceeds the model limit. Choose “Use max”.'))
  if(val(C)>size()&&size())notes.push(T('压缩阈值不能超过上下文窗口。','The compaction threshold exceeds the context window.'))
  if(val(N)>32)notes.push(T('已保存的上限超过 32。未动滑块时会保留原值。','The existing limit exceeds 32. It stays unchanged until you adjust it.'))
@@ -154,9 +162,9 @@ function issues(){
 }
 function rules(){
  if(global())return `<div class="rulerow"><small>${T('这里改的是全局默认值。要固定某个项目的子代理模型和推理强度，请在左侧选中该项目。','Projects use these defaults unless they have their own settings. Select a project to pin its subagent model and effort.')}</small></div>`
- const choices={config:T('仅默认值','Defaults only'),guide:T('同步项目指令','Sync project guide'),lock:T('固定档位 · Hook','Pin with a hook')}
- if(cur.lock.length&&(cur.guardKind!=='python'||cur.guardMissing))choices.upgrade=T('换用内置 Python 检查','Use bundled Python hook')
- const hint=migrate?T('换用内置检查程序，保留当前模型和档位。','Replace the checker and keep the current model and effort.'):mode==='lock'?T('启动前核对模型、档位和上下文。改过规则后，请在 /hooks 重新信任。','Check model, effort and context at launch. Review changes in /hooks.'):mode==='guide'?T('把分工要求写进 AGENTS.md，供 Codex 接任务时参考。','Add delegation instructions to AGENTS.md for Codex to read.'):T('只写入默认值。启动子代理时仍可另选模型和档位。','Set defaults. A launch request can still specify another model or effort.')
+ const choices={config:T('仅默认值','Defaults only'),guide:T('同步项目指令','Sync project guide'),lock:T('严格锁定 · Hook','Strict pin · Hook')}
+ if(cur.lock.length&&(cur.guardKind!=='python'||cur.guardMissing))choices.upgrade=T('修复或更新检查程序','Repair or update hook')
+ const hint=migrate?T('换用内置检查程序，保留当前模型和档位。','Replace the checker and keep the current model and effort.'):mode==='lock'?T('同时更新 AGENTS.md 与启动检查。锁定的是启动选项，Ultra 仍可能映射。','Sync the guide and check launch inputs. Ultra can still be mapped.'):mode==='guide'?T('把分工要求写进 AGENTS.md，供 Codex 接任务时参考。','Add delegation instructions to AGENTS.md for Codex to read.'):T('只写入默认值。启动子代理时仍可另选模型和档位。','Set defaults. A launch request can still specify another model or effort.')
  return `<div class="rulerow"><label>${I('lock',15)}${T('调度规则','Rules')}${ask('rules')}</label><small>${hint}</small><div class="select"><select id="policy" aria-label="${T('调度规则','Rules')}" ${dis(!cur.syncAllowed||!enabled())}>${Object.entries(choices).map(([v,name])=>`<option value="${v}" ${(migrate?'upgrade':mode)===v?'selected':''}>${name}</option>`).join('')}</select>${I('down',15)}</div></div>`
 }
 function modelPage(){
@@ -175,10 +183,10 @@ function modelPage(){
  <h2>${T('模型分配','Agents')}${ask('agents')}</h2><div class="col">${T('使用模型','Model')}</div><div class="col">${T('推理强度','Reasoning effort')}${ask('effort')}</div>
  <div class="role">${I('chip',19)}<div>${T('主代理','Primary')}<small>${T('分配任务，检查结果','Plans and reviews')}</small></div></div>${selection(M,models)}${selection(E,levels(false))}
  <div class="role sub">${I('users',19)}<div>${T('子代理','Subagents')}<small>${T('分头处理独立任务','Work in parallel')}</small></div></div>${selection(SM,models,!sub)}${selection(SE,levels(true),!sub)}
- </div><small class="captionText modelIntro">${T('刚开始可以让子代理跟随主代理。推理档位越高，通常越费时间和额度。','Start with the same model for both. Higher effort usually takes longer and uses more quota.')}</small>${rules()}</section>
+ </div><small class="captionText modelIntro">${T('刚开始可以让子代理跟随主代理。推理档位越高，通常越费时间和额度。','Start with the same model for both. Higher effort usually takes longer and uses more quota.')}</small>${checkPanel()}${rules()}</section>
  <section class="panel"><div class="sectionHead"><h2>${I('window',19)}${T('上下文窗口','Context window')}${ask('context')}</h2>
- <div class="ops">${reset(W)}<span class="divi"></span>${btn('maxWindow',T('使用上限','Use max'),'','txt',dis(!info(false).maximum))}</div></div>
- <small class="captionText">${T('窗口越大，一次能放下的对话、代码和文件内容越多。平时用默认值就好，处理长文档时再调大。','This is how much chat history, code and file content can fit in one request. Try the default first.')}</small>
+ <div class="ops windowOps">${reset(W)}<span class="divi"></span>${btn('calculate',T('按可用量换算','Convert usable tokens'),'','txt',dis(!rawAvailable()))}<span class="divi"></span>${btn('maxWindow',T('使用上限','Use max'),'','txt',dis(!info(false).maximum))}</div></div>
+ <small class="captionText">${T('右侧填写原始 token 数。想得到指定可用量，点「按可用量换算」。','Enter the raw token count or convert a usable target. Choose Use max for the largest window.')}</small>
  <div class="context"><div class="range"><input type="range" data-range="w" id="winrange" aria-label="${names()[W]}" min="1000" max="${cap()}" step="1000" value="${mm}" style="--pct:${100*(mm-1000)/Math.max(1,cap()-1000)}%" ${dis(!info(false).maximum)}>
  <div class="ticks"><span>1K</span>${info(false).window?btn('defWindow',T('模型默认 ','Default ')+short(info(false).window),'',''):''}<span>${info(false).maximum?short(cap()):'—'}</span></div></div>${number(W,raw)}</div>
  <div class="hint"><span id="effective">${effective()}</span>${btn('compact',T('自动压缩','Auto-compact')+' · '+(val(C)?short(val(C)):T('默认','Default')),advanced?'down':'right','quiet')}</div>
@@ -216,6 +224,7 @@ function reviewPage(){
  <small class="captionText">${T('这里会标出项目是否受信任、读到了哪些配置，以及需要你处理的问题。','Check project trust, the files that were loaded and any problems that need your attention.')}</small>
  <div class="pillrow">${entry.sources.map(x=>chip(localize(x),'grey')).join('')}${global()?chip(T('全局默认','Global defaults')):entry.trust==='trusted'?chip(T('已信任项目','Trusted project'),'good'):chip(T('需核对信任','Check trust'),'caution')}${chip(cur.hasConfig?T('已读取 TOML','TOML loaded'):T('无独立配置','No local file'),'grey')}${cur.lock.length?chip(T('已保存检查 · ','Saved hook · ')+cur.lock[1].toUpperCase()+' / '+cur.guardKind,'grey'):''}${cur.guideFile?chip('AGENTS.md','grey'):''}</div>
  ${all.length?all.map(t=>msg(t)).join(''):msg(T('没发现配置冲突。对话里手动选的模型或工作区策略仍可能优先生效。','No known conflicts. Workspace policies and session choices may still override these settings.'),'info')}
+ <div class="checkLine checkPanel">${forecasts()}${quotaButton()}</div>
  ${cur.roles.length?`<div class="pillrow">${T('自定义角色','Custom roles')} ${cur.roles.map(x=>chip(x,'grey')).join(' ')}</div>`:''}
  </section><section class="panel"><div class="sectionHead"><h2>${I('layers',19)}${T('各项设置来自哪里','Setting sources')}</h2><small>${T('包含刚才改动、还没保存的值','Includes pending changes')}</small></div>
  <table class="table"><thead><tr><th>${T('参数','Setting')}</th><th>${T('当前值','Current value')}</th><th>${T('来源','Source')}</th></tr></thead><tbody>${trs}</tbody></table></section>`
@@ -290,7 +299,7 @@ function explain(key){
  agents:[T('主代理和子代理','Primary and subagents'),T('主代理接收你的要求，分配任务并检查结果。例如审查代码时，可以让不同的子代理各看一个模块。','The primary agent plans the work and reviews results. Subagents handle assigned parts, such as reading different files.'),T('子代理可以沿用主代理的模型，也可以单独选。右边一列用来调推理强度。','If unsure, match the primary model. Choose a different effort on the right when needed.')],
  effort:[T('怎么选推理强度？','Which effort should I pick?'),T('改小段代码可以先用 Medium 或 High。遇到难定位的问题，再试 Max 或 Ultra。档位越高，处理时间和额度消耗通常也会增加。','Try Medium or High for small edits. For a hard bug, consider Max or Ultra. Higher effort usually takes longer and uses more quota.'),T('可选档位来自本机的模型列表。主代理和子代理可以分开选，能否使用还取决于账号和客户端。','Options reflect the local model catalog. Subagents have independent settings, subject to client and account limits.')],
  context:[T('上下文窗口怎么算？','Understanding context'),T('每次请求能带上多少聊天记录、文件和代码，取决于上下文窗口。假如模型窗口是 872,000 tokens，有效比例为 95%，预计就能用 828,400 tokens。','The context window limits how much information fits in a request. Usable context is estimated from the model catalog. For example, 872,000 × 95% = 828,400.'),T('调大窗口不会让回复变快。长对话快装满时，Codex 会压缩早期内容，压缩时机可以先用默认值。','A larger window does not guarantee faster replies. Keep automatic compaction on its default unless you need a custom threshold.')],
- rules:[T('哪种调度规则适合我？','Which delegation rule?'),T('选「仅默认值」，助手只改配置文件。启动时仍可临时指定其他参数。','Defaults only edits the config file. Explicit parameters can override it.'),T('选「同步项目指令」，助手会把分工方式、独立上下文和推理档位写进 AGENTS.md。','Sync project guide adds delegation settings to AGENTS.md, including the effort and isolated context.'),T('选「固定档位」，本机 Hook 会拦下不符合要求的启动请求。改过规则后，请在 Codex 的 /hooks 里重新审核。旧版可以单独换用内置的 Python 检查程序。','Pin with a hook also checks spawn requests. Review any updated rule in Codex using /hooks. Use the bundled Python option to migrate an older hook.')],
+ rules:[T('哪种调度规则适合我？','Which delegation rule?'),T('选「仅默认值」，助手只改配置文件。启动时仍可临时指定其他参数。','Defaults only edits the config file. Explicit parameters can override it.'),T('选「同步项目指令」，助手会把分工方式、独立上下文和推理档位写进 AGENTS.md。','Sync project guide adds delegation settings to AGENTS.md, including the effort and isolated context.'),T('选「严格锁定」，本机 Hook 会拦下不符合要求的启动请求。改过规则后，请在 Codex 的 /hooks 里重新审核。旧版可以单独换用内置的 Python 检查程序。','Strict pin checks spawn requests. Review any updated rule in Codex using /hooks. Use the bundled Python option to migrate an older hook.')],
  access:[T('权限范围','Permission scope'),T('只读适合查看资料。工作区读写适合日常编辑。完全访问可以在项目之外读写，请仅用于可信目录。','Read only is for inspection. Workspace write covers normal editing. Full access can modify files outside the project. Use it only in trusted folders.'),T('从不询问控制命令审批。系统和插件可有各自的授权要求。','Never ask applies to command approvals. Your operating system or plugins may still require permissions.')]
  }
  const [heading,...parts]=topics[key]||topics.limit
@@ -321,7 +330,7 @@ function presets(){
  [32,'ultra','bolt',T('高并发','High concurrency'),T('适合能拆开的批量任务。先确认剩余额度，避免很快用完。','For a large batch of independent tasks. Check your remaining quota first.')]
  ]
  modal('presets',T('从合适的规模开始','Choose a starting point'),`<p>${T('预设会选好子代理模型、推理强度和并发上限。选完还能改。保存前请核对项目指令，主代理、权限和目录保持原样。','Presets choose a subagent model, effort and limit. Review project instructions before saving. The primary model, access and folders stay unchanged.')}</p>
- ${items.map(([n,e,i,h,p])=>`<button class="preset" data-act="choosePreset" data-num="${n}" data-effort="${e}" ${dis(!modelFor(e))}><span class="softIcon">${I(i,20)}</span><span class="details"><strong>${h}</strong> ${n===4?chip(T('推荐','Suggested'),'good'):''}<small>${p}</small><small>${modelFor(e)?esc(modelName(modelFor(e))):T('当前模型不支持','No supported model')}</small></span><b>${n} × ${e[0].toUpperCase()+e.slice(1)}</b>${I('right',15)}</button>`).join('')}`,backBtn())
+ ${items.map(([n,e,i,h,p])=>`<button class="preset" data-act="choosePreset" data-num="${n}" data-effort="${e}" ${dis(!modelFor(e)&&!info(true).levels?.length)}><span class="softIcon">${I(i,20)}</span><span class="details"><strong>${h}</strong> ${n===4?chip(T('推荐','Suggested'),'good'):''}<small>${p}</small><small>${modelFor(e)?esc(modelName(modelFor(e))):T('当前模型不支持','No supported model')}</small></span><b>${n} × ${e[0].toUpperCase()+e.slice(1)}</b>${I('right',15)}</button>`).join('')}`,backBtn())
 }
 function promptBox(){
  const m=model(true),e=effort(true),n=val(N)
@@ -353,7 +362,7 @@ async function preview(id){
   const warnings=a.notes.map(localize)
   if(!global()&&entry.trust!=='trusted')warnings.push(T('在 Codex 中确认项目信任状态。','Check project trust in Codex.'))
   if(cur.notes.length&&a.changes.some(c=>c.field.includes('子代理')||c.field.includes('Hook')))warnings.push(...cur.notes.filter(t=>t.includes('其他 Hook')||t.includes('优先')||t.includes('自定义代理指令')).map(localize))
-  modal('preview',id?T('确认恢复','Review restore'):T('预览更改','Review changes'),`<div class="pathBox"><b>${esc(title(entry))}</b>　${chip(global()?T('全局','Global'):T('项目','Project'))}<code>${esc(entry.path)}</code></div>${rows}${warnings.map(s=>msg(s)).join('')}`,`<small>${T('确认后先备份，再写入文件','Back up files before saving')}</small>`+btn('close',T('取消','Cancel'),'','ghost')+btn('apply',id?T('确认恢复','Restore'):T('确认保存','Save changes'),'check','primary'))
+  modal('preview',id?T('确认恢复','Review restore'):T('预览更改','Review changes'),`<div class="pathBox"><b>${esc(title(entry))}</b>　${chip(global()?T('全局','Global'):T('项目','Project'))}<code>${esc(entry.path)}</code></div>${rows}${!id&&[M,E,SM,SE,W,V2].some(changed)?`<div class="measure">${forecasts()}${changed(W)||changed(M)?`<div>${effective().split('<button')[0]}</div>`:''}</div>`:''}${warnings.map(s=>msg(s)).join('')}`,`<small>${T('确认后先备份，再写入文件','Back up files before saving')}</small>`+btn('close',T('取消','Cancel'),'','ghost')+btn('apply',id?T('确认恢复','Restore'):T('确认保存','Save changes'),'check','primary'))
  }finally{op=false}
 }
 async function apply(){
@@ -373,11 +382,12 @@ function field(k,v){
  else changes[k]=v??null
 }
 function modelFor(e){
- return [model(true),model(false),'gpt-6.3-astra',...Object.keys(data.catalog)].find(m=>data.catalog[m]?.levels?.includes(e))
+ return [model(true),model(false),...Object.keys(data.catalog)].find(m=>data.catalog[m]?.levels?.includes(e))
 }
-function preset(n,e){
- const k=modelFor(e)
- if(!k)throw new Error(T('模型列表没有提供该档位。','No local model offers that effort level.'))
+function preset(n,e,approved=''){
+ const k=approved||modelFor(e)
+ if(!approved&&model(true)&&model(true)!==k&&(k||info(true).levels?.length))return confirmModel(n,e,k)
+ if(!k||!data.catalog[k]?.levels.includes(e))throw new Error(T('模型列表没有提供该档位。','No local model offers that effort level.'))
  field(EN,true);field(N,n);field(SM,k);field(SE,e)
  if(!global()&&cur.syncAllowed&&mode==='config'&&cur.mode!=='lock'&&!cur.notes.some(v=>v.includes('自定义代理指令')||v.includes('override.md')))mode='guide'
  tab='model';content(true)
@@ -444,14 +454,14 @@ document.addEventListener('input',e=>{
 document.addEventListener('change',e=>{
  const el=e.target,k=el.dataset.field
  if(el.id==='policy'){
-    migrate=el.value==='upgrade';mode=migrate?'lock':el.value;content();return
+    setPolicy(el.value);return
  }
  if(el.type==='number'&&k){if(!el.value)el.value=val(k)??(k===W?info(false).window??'':'');refreshControl(k);return}
  if(k&&el.tagName==='SELECT')edit(k,el.value===''?null:el.value)
 })
 async function action(b){
  const a=b.dataset.act,k=b.dataset.field
- if(spin||b.disabled||op&&a!=='stop')return
+ if(spin||b.disabled||op&&!['stop','stopCheck'].includes(a))return
  switch(a){
  case 'drawer':$('desk').classList.add('showSide');break
  case 'hideSide':$('desk').classList.remove('showSide');break
@@ -494,9 +504,17 @@ async function action(b){
  case 'preset':preset(32,'ultra');break
  case 'presets':presets();break
  case 'choosePreset':close();preset(Number(b.dataset.num),b.dataset.effort);break
- case 'toggle':if(k==='folders'){dirs=!dirs;content()}else edit(k,k===EN?!enabled():!val(k));break
+ case 'toggle':if(k==='folders'){dirs=!dirs;content()}else if(k==='pin'){togglePin()}else edit(k,k===EN?!enabled():!val(k));break
  case 'compact':advanced=!advanced;content();if(advanced)document.querySelector('.compact')?.scrollIntoView({block:'nearest'});break
  case 'full':field(SB,'danger-full-access');field(AP,'never');content();break
+ case 'keepPreset':close();preset(Number(b.dataset.num),b.dataset.effort,model(true));break
+ case 'swapPreset':{const k=$('changeModel').value;close();preset(Number(b.dataset.num),b.dataset.effort,k);break}
+ case 'exactMax':edit(b.dataset.role==='sub'?SE:E,'max');break
+ case 'planCheck':await planCheck();break
+ case 'runCheck':await runCheck();break
+ case 'stopCheck':b.disabled=true;await call('cancelCheck');break
+ case 'calculate':calculate();break
+ case 'useTarget':{const v=Number(b.dataset.raw);if(Number.isInteger(v)&&v>0&&v<=cap()){close();edit(W,v)}break}
  case 'maxWindow':edit(W,cap());break
  case 'defWindow':edit(W,info(false).window);break
  case 'reset':edit(k,null);break

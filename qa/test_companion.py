@@ -212,6 +212,33 @@ class LocalIndex(unittest.TestCase):
         self.assertIsNone(b["rows"][TID]["used"])
         self.assertEqual(b["rows"][TID]["working"], 0)
 
+    def test_launch_metadata_and_alerts(self):
+        (self.h / "models_cache.json").write_text(json.dumps({"models": [
+            dict(slug="demo", multi_agent_version="v2", multi_agent_reasoning_effort="xhigh",
+                 supported_reasoning_levels=["high", "xhigh", "ultra", "max"])
+        ]}), "utf8")
+        self.add(CID, "thread_settings_applied", 998,
+                 thread_settings=dict(model="demo", reasoning_effort="ultra"))
+        self.add(TID, "item_completed", 994, item=dict(
+            type="SubAgentActivity", agent_thread_id=CID, model="demo", kind="started",
+            reasoning_effort="xhigh", message="SECRET_IGNORED"))
+        self.add(TID, "item_completed", 996, item=dict(
+            type="SubAgentActivity", agent_thread_id=CID, model="demo", kind="completed",
+            reasoning_effort="high", message="SECRET_IGNORED"))
+        self.add(TID, "item_completed", 996, item=dict(type="AgentMessage", text="SECRET_IGNORED"))
+        for _ in range(8):
+            self.add(TID, "token_count", 998, info=dict(last_token_usage=dict(total_tokens=123)))
+        view = self.idx.snapshot(CID, private=True)
+        d = view["rows"][CID]
+        self.assertEqual((d["effort"], d["launch"]["effort"], d["alert"]), ("ultra", "xhigh", "mapped"))
+        self.assertNotIn("SECRET_IGNORED", str(view) + str(self.idx.cache))
+        (self.h / "config.toml").write_text('[agents]\ndefault_subagent_reasoning_effort="max"\n', "utf8")
+        self.assertEqual(self.idx.snapshot(CID)["rows"][CID]["alert"], "default")
+        self.add(TID, "item_completed", 999, item=dict(
+            type="subAgentActivity", agentThreadId=CID, model="other", kind="started",
+            reasoningEffort="high"))
+        self.assertEqual(self.idx.snapshot(CID)["rows"][CID]["alert"], "event")
+
     def test_long_turn_overrides_old_history(self):
         cn = sqlite3.connect(self.h / "thread_history_1.sqlite")
         cn.execute(
