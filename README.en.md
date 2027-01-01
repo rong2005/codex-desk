@@ -2,7 +2,20 @@
 
 [简体中文](README.md)　|　**English**　|　[Download for Windows](https://github.com/rong2005/codex-desk/releases/latest)　|　[Build and test](docs/BUILD.en.md)　|　[MIT License](LICENSE)
 
-Manage global and per-project Codex settings on Windows. Select a folder to see where each setting comes from, preview changes, and restore a previous version if needed.
+**Set different models, reasoning levels and subagent limits for each Codex project in one Windows app.** Change a single project while keeping your other defaults intact. Review exactly which files and values will change before saving.
+
+## Key features
+
+| What you want to do | How Codex Desk helps |
+| --- | --- |
+| **Manage multiple projects** | Discover local projects and session folders. Check which settings come from global defaults and which have project overrides. |
+| **Choose separate models and effort levels** | Configure the primary agent and subagents independently. For example, use Ultra for planning and Max for delegated tasks. |
+| **Set a limit of 1–32 subagents** | Drag the slider or choose one of four presets. Use project instructions and an optional hook to check the subagent model and effort at launch. |
+| **Estimate usable context** | Set the window size and automatic compaction threshold. A model catalog that specifies an 872,000-token window and 95% usable context yields an estimate of 828,400 tokens. |
+| **Control access and file placement** | Choose file access, command approvals and networking. Direct deliverables, working files and temporary data to `outputs`, `work` and `work/tmp` in the project. |
+| **Preview and restore changes** | Compare old and new values before saving. Get automatic backups and prevent overwrites if another program changes the file. |
+
+**English / 中文** · Light and dark themes · 90%–150% zoom · High-DPI support · Runs locally
 
 [![Codex Desk in English, showing a sample project's concurrency, models and context window](docs/images/desk-en.png)](docs/images/desk-en.png)
 
@@ -14,17 +27,6 @@ Manage global and per-project Codex settings on Windows. Select a folder to see 
 4. Start a new Codex chat in the project. If you changed a pinned hook, review and trust it in Codex using `/hooks`. Existing sessions may retain earlier settings.
 
 > This is an independent third-party utility. The Windows executable is unsigned. Download it from this repository’s release page and check it against the published `SHA256SUMS.txt`.
-
-## What you can configure
-
-| Panel | What it does |
-| --- | --- |
-| All projects | Discovers local folders through project registrations, the desktop index, worktrees and session directories. You can also add or scan a folder. |
-| Models & limits | Sets models and reasoning effort for primary agents and subagents separately. The limit is 1–32 subagents, plus the primary agent. |
-| Context window | Accepts a precise token count or slider input, estimates usable context and offers a separate compaction threshold. |
-| Access & files | Controls sandboxing, approvals, workspace networking and project-local output and temporary folders. |
-| Inspect | Shows inherited values, local overrides, custom roles and possible rule conflicts. |
-| Backups | Saves a copy before writing. If another program changes a file afterwards, the app blocks a direct overwrite. |
 
 ## Choosing a preset
 
