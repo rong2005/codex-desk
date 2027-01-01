@@ -1,5 +1,5 @@
 <p align="center">
-  <strong>简体中文</strong>　·　<a href="README.en.md">English</a>　·　<a href="https://rong2005.github.io/codex-desk/">产品主页</a>　·　<a href="https://rong2005.github.io/codex-desk/#limits">在线试算</a>　·　<a href="https://github.com/rong2005/codex-desk/releases/tag/v3.0.0">全部下载</a>
+  <strong>简体中文</strong>　·　<a href="README.en.md">English</a>　·　<a href="https://rong2005.github.io/codex-desk/">产品主页</a>　·　<a href="https://rong2005.github.io/codex-desk/#limits">在线试算</a>　·　<a href="https://github.com/rong2005/codex-desk/releases/tag/v4.0.0">全部下载</a>
 </p>
 
 <p align="center">
@@ -7,14 +7,22 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/rong2005/codex-desk/releases/download/v3.0.0/CodexDesk-Python-3.0.exe"><img src="docs/brand/exe-zh.png" width="290" alt="直接下载 Windows 版 EXE"></a>&nbsp;&nbsp;<a href="https://github.com/rong2005/codex-desk/releases/download/v3.0.0/CodexDesk-3.0.0-Windows-x64.zip"><img src="docs/brand/zip-zh.png" width="212" alt="下载 Windows x64 便携 ZIP"></a>
+  <a href="https://github.com/rong2005/codex-desk/releases/download/v4.0.0/CodexDesk-Python-4.0.exe"><img src="docs/brand/exe-zh.png" width="290" alt="直接下载 Windows 版 EXE"></a>&nbsp;&nbsp;<a href="https://github.com/rong2005/codex-desk/releases/download/v4.0.0/CodexDesk-4.0.0-Windows-x64.zip"><img src="docs/brand/zip-zh.png" width="212" alt="下载 Windows x64 便携 ZIP"></a>
 </p>
 
 <p align="center">
-  <a href="https://github.com/rong2005/codex-desk/releases/tag/v3.0.0"><img src="docs/brand/badge-version.png" width="93" alt="v3.0.0"></a> <a href="https://github.com/rong2005/codex-desk/releases/tag/v3.0.0"><img src="docs/brand/badge-win.png" width="140" alt="Windows x64"></a> <a href="docs/BUILD.zh-CN.md"><img src="docs/brand/badge-py.png" width="130" alt="Python 3.12"></a> <a href="LICENSE"><img src="docs/brand/badge-mit.png" width="78" alt="MIT"></a> <a href="README.en.md"><img src="docs/brand/badge-lang.png" width="108" alt="中文 / English"></a>
+  <a href="https://github.com/rong2005/codex-desk/releases/tag/v4.0.0"><img src="docs/brand/v4.svg" width="93" alt="v4.0.0"></a> <a href="https://github.com/rong2005/codex-desk/releases/tag/v4.0.0"><img src="docs/brand/badge-win.png" width="140" alt="Windows x64"></a> <a href="docs/BUILD.zh-CN.md"><img src="docs/brand/badge-py.png" width="130" alt="Python 3.12"></a> <a href="LICENSE"><img src="docs/brand/badge-mit.png" width="78" alt="MIT"></a> <a href="README.en.md"><img src="docs/brand/badge-lang.png" width="108" alt="中文 / English"></a>
 </p>
 
 **Codex 配置台** 让你在 Windows 上按项目设置并发和推理档位。主代理和子代理可以各选一个模型，改动保存前会列出涉及的文件和新旧值。
+
+## 4.0 新增桌宠和会话看板
+
+打开 **桌宠与启动 → 显示桌宠**。把鼠标移到 GPT 娘身上，就能看到总并发、各对话和子代理的状态、上下文用量估算。选中对话可以调整下一轮的模型、推理档位和审批方式。鼠标移开后，桌面上只留下角色。
+
+[![原创白龙桌宠的 16 种姿势和悬停看板，使用虚构会话加速演示](docs/images/companion-zh.gif)](https://rong2005.github.io/codex-desk/#companion)
+
+空闲前 2 分钟站着等任务，之后喝茶、看书、伸懒腰，满 10 分钟开始打盹。连续工作满 30 分钟会揉肩，满 1 小时会累趴。点击 **播放** 即可预览所有姿势。桌宠和 Windows 登录监听均默认关闭。[使用、隐私和停用](docs/COMPANION.md) · [设置截图](docs/images/pet-settings-zh.png) · [20 秒演示视频](https://rong2005.github.io/codex-desk/#companion)
 
 ## 17 秒演示 · 从 4 个 High 到 32 个 Ultra
 
@@ -41,7 +49,7 @@
 
 ## 第一次使用
 
-1. 在 [Releases](https://github.com/rong2005/codex-desk/releases/latest) 下载 **CodexDesk-Python-3.0.exe**，或下载包含说明和第三方许可的 Windows 压缩包。程序内置 Python，使用 Windows 10/11 x64 和 Microsoft Edge WebView2 Runtime。
+1. 在 [Releases](https://github.com/rong2005/codex-desk/releases/latest) 下载 **CodexDesk-Python-4.0.exe**，或下载包含说明和第三方许可的 Windows 压缩包。程序内置 Python，使用 Windows 10/11 x64 和 Microsoft Edge WebView2 Runtime。
 2. 左侧选中项目，核对项目名下的配置路径。只改一个项目时选它的文件夹。想为所有未单独设置的项目提供默认值时，选「全局设置」。
 3. 点击「推荐预设」，或手动设置主代理与子代理。选择「预览并保存」查看涉及哪些文件和字段，再确认。打开程序、切换语言和选择预设都不会直接改写 Codex 配置。
 4. 在该项目中新建 Codex 对话。若修改了固定检查，请在 Codex 的 `/hooks` 中审核并信任新规则。旧对话可能保留原来的参数。
@@ -81,7 +89,7 @@
 - **仅默认值**会写入 `config.toml`。启动时显式指定的参数或自定义角色可以覆盖默认值。
 - **同步项目指令**会维护 `AGENTS.md` 中带标记的段落。新生成的说明使用当前界面语言。
 - **固定档位**会安装本机 Python 检查程序，校验子代理模型、档位和上下文继承方式。已有规则只在确认更改后更新。旧版用户可选择「换用内置 Python 检查」单独迁移。
-- 配置台读取本机目录和配置，扫描时只查询会话的工作目录列。应用本身不发起模型请求。项目配置位于 `.codex/config.toml`，用户配置位于 `CODEX_HOME` 下，默认是 `%USERPROFILE%\.codex`。
+- 配置台读取本机目录和配置，项目扫描只查询会话的工作目录列。启用[桌宠](docs/COMPANION.md)后还会在本机读取标题、任务状态、会话设置和 token 用量。应用本身不发起模型请求。项目配置位于 `.codex/config.toml`，用户配置位于 `CODEX_HOME` 下，默认是 `%USERPROFILE%\.codex`。
 - 备份位于对应配置目录的 `backups/CodexDesk`。**备份可能含有私密信息，请勿提交到公开仓库。** 完全访问允许在项目外读写文件及联网，请仅在可信环境中使用。
 
 ## 从源码运行

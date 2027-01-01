@@ -1,8 +1,11 @@
 """Build locally on Windows with Python 3.12 x64."""
 
-import os, sys
+import os
+import sys
 from pathlib import Path
-import PyInstaller.__main__, webview
+
+import PyInstaller.__main__
+import webview
 
 base = Path(__file__).resolve().parent
 os.chdir(base.parent)
@@ -12,7 +15,7 @@ if not (base / "guard.zip").is_file():
     subprocess.run([sys.executable, str(base / "build_guard.py")], check=True)
 options = [
     str(base / "desk.py"),
-    "--name=CodexDesk-Python-3.0",
+    "--name=CodexDesk-Python-4.0",
     "--onefile",
     "--noconsole",
     "--noconfirm",
@@ -48,6 +51,16 @@ options = [
 for f in [
     "style.css",
     "app.js",
+    "pet_settings.js",
+    "pet_settings.css",
+    "dashboard.css",
+    "dashboard.html",
+    "dashboard.js",
+    "idle.png",
+    "sleep.png",
+    "work.png",
+    "transition.png",
+    "companion.png",
     "index.html",
     "icons.js",
     "strings.js",

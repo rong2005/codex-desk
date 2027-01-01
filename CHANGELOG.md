@@ -1,6 +1,16 @@
 # 版本记录 · Changelog
 
-[简体中文](README.md) · [English](README.en.md) · [v3.0.0](https://github.com/rong2005/codex-desk/releases/tag/v3.0.0)
+[简体中文](README.md) · [English](README.en.md) · [v4.0.0](https://github.com/rong2005/codex-desk/releases/tag/v4.0.0)
+
+## 4.0.0
+
+- 新增可选的 Windows 关联启动和透明白龙桌宠。支持 16 个姿势、空闲与连续工作计时、四档大小、位置记忆和预览。
+- 双语悬停看板显示会话与子代理状态、总并发、上下文用量估算。支持隐藏标题，按对话调整下一轮的模型、推理和审批策略。
+- 新增长会话识别、会话设置回读和 Windows 悬停自检。[操作与停用](docs/COMPANION.md)
+
+- Added an optional Windows startup watcher and a transparent pet with 16 poses, idle and work timers, four sizes, position memory and a preview.
+- Added a bilingual hover dashboard with live chat and agent counts, context estimates, hidden titles and per-thread next-turn settings.
+- Added long-turn detection, persisted settings checks and a Windows hover self-test. [Usage and removal](docs/COMPANION.md#english)
 
 ## 3.0.0
 

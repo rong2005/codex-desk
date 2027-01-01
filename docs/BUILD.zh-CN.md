@@ -21,14 +21,16 @@ py -3.12 -m venv .venv
 
 ```powershell
 .\.venv\Scripts\python.exe src\build.py
-Get-FileHash -Algorithm SHA256 -LiteralPath .\dist\CodexDesk-Python-3.0.exe
+Get-FileHash -Algorithm SHA256 -LiteralPath .\dist\CodexDesk-Python-4.0.exe
 ```
 
 生成的 Windows 程序内置 Python。若要验证本地窗口启动、语言切换和 DPI，可在隐藏窗口中执行自检。
 
 ```powershell
-Start-Process -FilePath .\dist\CodexDesk-Python-3.0.exe -ArgumentList '--self-check' -WindowStyle Hidden -Wait
+Start-Process -FilePath .\dist\CodexDesk-Python-4.0.exe -ArgumentList '--self-check' -WindowStyle Hidden -Wait
 Get-Content -LiteralPath "$env:TEMP\CodexDesk-self-check.json" -Encoding utf8
+Start-Process -FilePath .\dist\CodexDesk-Python-4.0.exe -ArgumentList '--pet-check' -WindowStyle Hidden -Wait
+Get-Content -LiteralPath "$env:TEMP\CodexDesk-pet-check.json" -Encoding utf8
 ```
 
 ## 测试
@@ -41,6 +43,8 @@ New-Item -ItemType Directory -Force -Path qa\tmp
 .\.venv\Scripts\python.exe -m pip install playwright==1.65.2
 .\.venv\Scripts\python.exe -m playwright install chromium
 .\.venv\Scripts\python.exe qa\test_ui.py
+.\.venv\Scripts\python.exe qa\test_companion.py
+.\.venv\Scripts\python.exe qa\test_pet_ui.py
 .\.venv\Scripts\python.exe qa\screen.py
 .\.venv\Scripts\python.exe qa\preview.py
 ```
@@ -50,6 +54,7 @@ New-Item -ItemType Directory -Force -Path qa\tmp
 ```powershell
 .\.venv\Scripts\python.exe qa\verify_codex.py
 .\.venv\Scripts\python.exe qa\verify_codex.py --spaced
+.\.venv\Scripts\python.exe qa\test_session_rpc.py
 ```
 
 [查看验证范围和结果](QA.md)。请勿把真实配置、凭据、工作区备份或本机测试日志提交到仓库。

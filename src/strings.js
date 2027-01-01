@@ -5,6 +5,9 @@ const T=(zh,en)=>ENGLISH()?en:zh
 // Localized diagnostics returned by the Python configuration layer.
 // User-supplied paths, model IDs and project names are kept literal.
 const errors={
+'无效选项。':'Invalid option.',
+'启动路径太长，请把程序放到较短的固定目录。':'The startup path is too long. Move the program to a shorter, permanent path.',
+'已有其他启动项，请核对后再试。':'Another startup entry already uses this name. Check it before saving.',
 '请选择本机本地文件夹。':'Choose a folder on a local drive.',
 '全局配置读取失败。':'Could not read global settings. ',
 '桌面端项目索引不可用，已使用其他来源。':'The desktop project index was unavailable. Other sources were used.',

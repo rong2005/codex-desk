@@ -2,6 +2,30 @@
 
 [简体中文](../README.md) · [English](../README.en.md)
 
+## 4.0.0
+
+Windows x64 · Python 3.12 · WebView2 · 175% desktop DPI
+
+| 检查 / Check | 结果 / Result |
+| --- | --- |
+| 配置模块 / Configuration tests | 22 / 22 |
+| 桌宠逻辑 / Companion tests | 11 / 11 |
+| 原有界面流程 / Settings workflows | 14 / 14 |
+| 主界面布局 / Main window layout | 576 / 576 |
+| 桌宠看板 / Dashboard layouts | 16 / 16 |
+| 普通路径与含空格路径的离线 Hook / Offline hooks | 24 / 24 |
+| 会话设置写入与核对 / Thread changes and readback | 3 / 3 |
+| EXE 自检 / Packaged tests | `--self-check` · `--pet-check` |
+| 中英文推广页 / Website layouts | 16 / 16 |
+
+桌宠计时使用可控时钟跑过 5,500 个模拟秒，覆盖 2、10、30、60 分钟边界、重叠任务和全部 16 个姿势。测试包括长日志中超出常规读取范围的任务起点、已结束子代理、压缩后缺失用量、隐私开关、启动项写入失败回滚和防止重复运行。原生自检使用虚构会话和模拟指针位置检查透明窗口、悬停、焦点保持和收起。单独验证登录监听注册、在 Codex 已运行时启动监听并自动拉起桌宠。未重启或注销 Windows。
+
+本地 Codex 联调使用隔离用户目录和回环模拟服务，切换模型、推理和审批策略后重开会话确认生效。没有对真实对话执行设置写入或审批。没有进行 32 个在线子代理的满载测试。两种语言的演示均使用虚构会话。
+
+A controlled clock covered 5,500 simulated seconds including all four boundaries, overlapping tasks and all 16 poses. Tests include long logs, completed children, missing counts after compaction, redaction, startup rollback and single-instance handling. The native self-check uses a fictional chat and simulated pointer coordinates to test the layered surface, hover, focus and dismissal. A separate Windows check verified sign-in registration and automatic pet launch when the watcher detected an existing Codex process. No Windows restart or sign-out was performed.
+
+The local Codex integration used an isolated home and loopback stub. Model, effort and approval changes were verified after reopening the test conversation. Tests did not change settings or resolve approvals in real threads. There was no live 32-agent load test. Both language demos use fictional chats.
+
 ## 3.0.0
 
 Windows x64 · Python 3.12 · Microsoft Edge WebView2

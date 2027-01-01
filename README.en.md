@@ -1,5 +1,5 @@
 <p align="center">
-  <a href="README.md">简体中文</a>　·　<strong>English</strong>　·　<a href="https://rong2005.github.io/codex-desk/en/">Website</a>　·　<a href="https://rong2005.github.io/codex-desk/en/#limits">Try the calculator</a>　·　<a href="https://github.com/rong2005/codex-desk/releases/tag/v3.0.0">All downloads</a>
+  <a href="README.md">简体中文</a>　·　<strong>English</strong>　·　<a href="https://rong2005.github.io/codex-desk/en/">Website</a>　·　<a href="https://rong2005.github.io/codex-desk/en/#limits">Try the calculator</a>　·　<a href="https://github.com/rong2005/codex-desk/releases/tag/v4.0.0">All downloads</a>
 </p>
 
 <p align="center">
@@ -7,14 +7,22 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/rong2005/codex-desk/releases/download/v3.0.0/CodexDesk-Python-3.0.exe"><img src="docs/brand/exe-en.png" width="336" alt="Download for Windows · EXE"></a>&nbsp;&nbsp;<a href="https://github.com/rong2005/codex-desk/releases/download/v3.0.0/CodexDesk-3.0.0-Windows-x64.zip"><img src="docs/brand/zip-en.png" width="226" alt="Download portable ZIP for Windows x64"></a>
+  <a href="https://github.com/rong2005/codex-desk/releases/download/v4.0.0/CodexDesk-Python-4.0.exe"><img src="docs/brand/exe-en.png" width="336" alt="Download for Windows · EXE"></a>&nbsp;&nbsp;<a href="https://github.com/rong2005/codex-desk/releases/download/v4.0.0/CodexDesk-4.0.0-Windows-x64.zip"><img src="docs/brand/zip-en.png" width="226" alt="Download portable ZIP for Windows x64"></a>
 </p>
 
 <p align="center">
-  <a href="https://github.com/rong2005/codex-desk/releases/tag/v3.0.0"><img src="docs/brand/badge-version.png" width="93" alt="v3.0.0"></a> <a href="https://github.com/rong2005/codex-desk/releases/tag/v3.0.0"><img src="docs/brand/badge-win.png" width="140" alt="Windows x64"></a> <a href="docs/BUILD.en.md"><img src="docs/brand/badge-py.png" width="130" alt="Python 3.12"></a> <a href="LICENSE"><img src="docs/brand/badge-mit.png" width="78" alt="MIT"></a> <a href="README.md"><img src="docs/brand/badge-lang.png" width="108" alt="中文 / English"></a>
+  <a href="https://github.com/rong2005/codex-desk/releases/tag/v4.0.0"><img src="docs/brand/v4.svg" width="93" alt="v4.0.0"></a> <a href="https://github.com/rong2005/codex-desk/releases/tag/v4.0.0"><img src="docs/brand/badge-win.png" width="140" alt="Windows x64"></a> <a href="docs/BUILD.en.md"><img src="docs/brand/badge-py.png" width="130" alt="Python 3.12"></a> <a href="LICENSE"><img src="docs/brand/badge-mit.png" width="78" alt="MIT"></a> <a href="README.md"><img src="docs/brand/badge-lang.png" width="108" alt="中文 / English"></a>
 </p>
 
 **Codex Desk** is a Windows app for tuning concurrency and reasoning per project. Pick separate models for the primary agent and subagents, then review the files and values that will change.
+
+## Meet the desktop companion in 4.0
+
+Turn on **Pet & startup → Show desktop pet**. Hover to see running chats, subagents and estimated context use. Select a conversation to adjust its model, reasoning effort or approval policy for the next turn. Move the pointer away and only the little dragon remains.
+
+[![Time-lapse of the 16 desktop pet poses and the conversation dashboard with fictional data](docs/images/companion-en.gif)](https://rong2005.github.io/codex-desk/en/#companion)
+
+The pet stands for two minutes, takes a break and starts dozing after ten idle minutes. Her work poses change at 30 and 60 minutes. Preview them all with **Play**. The optional Windows watcher starts at sign-in. Both switches default to off. [Controls, privacy and removal](docs/COMPANION.md#english) · [Settings screenshot](docs/images/pet-settings-en.png) · [Watch the 20-second demo](https://rong2005.github.io/codex-desk/en/#companion)
 
 ## 17-second demo · From 4 High to 32 Ultra subagents
 
@@ -41,7 +49,7 @@ Choose **32 × Ultra** to set a limit of **32 concurrent Ultra subagents**, then
 
 ## Get started
 
-1. Download **CodexDesk-Python-3.0.exe** from [Releases](https://github.com/rong2005/codex-desk/releases/latest), or choose the Windows ZIP for the app, instructions and third-party notices. The executable bundles Python. It requires Windows 10/11 x64 and the Microsoft Edge WebView2 Runtime.
+1. Download **CodexDesk-Python-4.0.exe** from [Releases](https://github.com/rong2005/codex-desk/releases/latest), or choose the Windows ZIP for the app, instructions and third-party notices. The executable bundles Python. It requires Windows 10/11 x64 and the Microsoft Edge WebView2 Runtime.
 2. Switch to **EN** at the top right. Select a project in the sidebar and check the path below its name. Choose **Global settings** for defaults shared by projects without their own overrides.
 3. Pick a preset or adjust the primary and subagent settings separately. Choose **Review & save**, check the files and values, then confirm. Opening the app, switching languages and selecting presets leave your Codex files unchanged.
 4. Start a new Codex chat in the project. If you changed a pinned hook, review and trust it in Codex using `/hooks`. Existing sessions may retain earlier settings.
@@ -81,7 +89,7 @@ The **中文 / EN** switch changes languages without losing a draft. The adjacen
 - **Defaults only** writes `config.toml`. Explicit launch options and custom roles can override those defaults.
 - **Sync project guide** maintains a marked section in `AGENTS.md`. New instructions follow the selected UI language.
 - **Pin with a hook** installs a local Python checker for the subagent model, reasoning effort and independent context. Existing rules stay in place until you confirm a change. Choose **Use bundled Python hook** to migrate a recognized older rule.
-- The app reads local project metadata and settings. It queries only the working-directory column in the session database and makes no model requests. Project settings live in `.codex/config.toml`. User settings live under `CODEX_HOME`, which defaults to `%USERPROFILE%\.codex`.
+- The app reads local project metadata and settings. The project scanner queries the working-directory column. The optional [pet](docs/COMPANION.md#english) also reads chat titles, task states, settings and token counts locally. Opening the app makes no model requests. Project settings live in `.codex/config.toml`. User settings live under `CODEX_HOME`, which defaults to `%USERPROFILE%\.codex`.
 - Backups are stored under `backups/CodexDesk` in each configuration directory. **Keep backups out of public repositories.** They may contain private settings. Full access allows networking and file changes outside the project, so reserve it for trusted workspaces.
 
 ## Run from source

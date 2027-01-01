@@ -1,12 +1,18 @@
 """Codex 配置台. All rendering is local in WebView2; no listening port."""
 
+import ctypes
 import ctypes.wintypes
-import os, sys, ctypes, json, threading, traceback, datetime, time
+import json
+import os
+import sys
+import time
+import traceback
 from pathlib import Path
-from center import Center, ASSETS, safe_err, atomic, json_read, safe
 
-APP = "Codex 配置台 3.0"
-EN_TITLE = "Codex Desk 3.0"
+from center import ASSETS, Center, atomic, json_read, safe, safe_err
+
+APP = "Codex 配置台 4.0"
+EN_TITLE = "Codex Desk 4.0"
 
 
 def dpi_init():
@@ -69,7 +75,16 @@ class Bridge:
         try:
             c = self._core
             a = data or {}
-            if TEST and action not in ("prefs", "scan", "select", "progress", "mark", "display"):
+            if TEST and action not in (
+                "prefs",
+                "scan",
+                "select",
+                "progress",
+                "mark",
+                "display",
+                "petPrefs",
+                "petArt",
+            ):
                 raise ValueError("自检仅允许读取。")
             if action == "prefs":
                 return dict(ok=True, value=self._options)
@@ -95,6 +110,23 @@ class Bridge:
                         if self._window is not None:
                             self._window.set_title(EN_TITLE if new["lang"] == "en" else APP)
                     r = self._options
+                elif action == "petPrefs":
+                    import companion
+
+                    r = companion.config(True)
+                elif action == "petArt":
+                    from base64 import b64encode
+
+                    sheet = a.get("sheet")
+                    if sheet not in ("idle", "work", "sleep", "transition", "companion"):
+                        raise ValueError("无效选项。")
+                    r = "data:image/png;base64," + b64encode(
+                        (ASSETS / (sheet + ".png")).read_bytes()
+                    ).decode("ascii")
+                elif action == "applyPet":
+                    import companion
+
+                    r = companion.apply(a)
                 elif action == "scan":
                     r = c.scan()
                 elif action == "select":
@@ -156,7 +188,7 @@ class Bridge:
 
 def markup():
     s = (ASSETS / "index.html").read_text("utf8")
-    for k in ["style.css", "icons.js", "strings.js", "app.js"]:
+    for k in ["style.css", "icons.js", "strings.js", "app.js", "pet_settings.css", "pet_settings.js"]:
         s = s.replace("@@" + k + "@@", (ASSETS / k).read_text("utf8"))
     return s
 
@@ -205,6 +237,25 @@ def main():
     webview.settings["OPEN_DEVTOOLS_IN_DEBUG"] = False
     webview.settings["OPEN_EXTERNAL_LINKS_IN_BROWSER"] = False
     webview.settings["SHOW_DEFAULT_MENUS"] = False
+    if sys.argv[1:] in (["--pet"], ["--pet-check"]):
+        from petwindow import run
+
+        return run(sys.argv[1:] == ["--pet-check"])
+    if not TEST:
+        import companion
+
+        instance = companion.mutex("main")
+        if not instance:
+            user = ctypes.windll.user32
+            user.FindWindowW.restype = ctypes.wintypes.HWND
+            for title in [APP, EN_TITLE]:
+                h = user.FindWindowW(None, title)
+                if h:
+                    user.ShowWindow(ctypes.c_void_p(h), 9)
+                    user.SetForegroundWindow(ctypes.c_void_p(h))
+                    break
+            return
+        companion.activate_on_start()
     w, h = 1376, 948
     try:
         u = ctypes.windll.user32
@@ -246,9 +297,7 @@ def main():
                     ui["dpr"] = win.evaluate_js("window.devicePixelRatio")
                     # Validate language and scaling in the packaged window without saving preferences.
                     for language in ("en", "zh"):
-                        win.evaluate_js(
-                            "document.querySelector('[data-lang=" + language + "]').click()"
-                        )
+                        win.evaluate_js("document.querySelector('[data-lang=" + language + "]').click()")
                         time.sleep(0.23)
                         ui[language] = win.evaluate_js("document.title")
                     win.evaluate_js("setSize(125)")
@@ -259,8 +308,19 @@ def main():
                     )
                     ui["projects"] = win.evaluate_js('data.rows.filter(x=>x.group==="project").length')
                     ui["history"] = win.evaluate_js('data.rows.filter(x=>x.group==="history").length')
+                    win.evaluate_js("setSize(100);document.querySelector('[data-act=pet]').click()")
+                    for _ in range(40):
+                        time.sleep(0.15)
+                        if win.evaluate_js('!!document.getElementById("petPic")?.style.backgroundImage'):
+                            break
+                    ui["artwork"] = win.evaluate_js(
+                        '!!document.getElementById("petPic")?.style.backgroundImage'
+                    )
+                    ui["startup"] = win.evaluate_js('!!document.getElementById("pet-follow")')
                     if (
-                        ui["en"] != EN_TITLE
+                        not ui["artwork"]
+                        or not ui["startup"]
+                        or ui["en"] != EN_TITLE
                         or ui["zh"] != APP
                         or ui["overflows"]
                         or float(ui["zoom"]) != 1.25
@@ -278,8 +338,27 @@ def main():
 
 if __name__ == "__main__":
     try:
-        main()
+        if sys.argv[1:] == ["--watch-codex"]:
+            import companion
+
+            companion.watch()
+        else:
+            main()
     except Exception as ex:
+        if sys.argv[1:] in (["--pet-check"], ["--watch-codex"], ["--pet"]):
+            import tempfile
+
+            if sys.argv[1:] == ["--pet-check"]:
+                (Path(tempfile.gettempdir()) / "CodexDesk-pet-check.json").write_text(
+                    json.dumps(dict(state="error", reason=traceback.format_exc())), "utf8"
+                )
+            else:
+                import companion
+
+                dst = companion.STORE / "pet-error.log"
+                safe(companion.STORE, dst)
+                atomic(dst, traceback.format_exc().encode("utf8"))
+            sys.exit(1)
         if TEST:
             diagnostic({"state": "error", "reason": traceback.format_exc()})
             sys.exit(1)

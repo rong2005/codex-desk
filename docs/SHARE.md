@@ -8,7 +8,7 @@
 
 用 Codex 配置台在 Windows 上管理主代理和子代理。日常项目可以先试 4 个 High，需要大量并行分工时，可将上限设为 32 个 Ultra 子代理。支持的模型在 872,000 tokens 窗口、95% 有效比例下，预计可用约 828K。保存前能预览改动，写入时会自动备份。中英双语，MIT 开源。
 
-看 17 秒演示，也可以直接在网页上试算参数。
+4.0 增加可选白龙桌宠。悬停即可查看会话、子代理和上下文用量。看[桌宠动图](images/companion-zh.gif)或[短视频](media/companion-zh.mp4)，也可以直接在网页上试算参数。
 
 https://rong2005.github.io/codex-desk/
 
@@ -22,7 +22,7 @@ https://rong2005.github.io/codex-desk/
 
 Codex Desk is an MIT-licensed Windows app for managing primary agents and subagents. Try four High-effort subagents for everyday work, or set a limit of 32 Ultra subagents for independent tasks. An 872,000-token window at 95% gives about 828K usable tokens on supported models. Review changes, keep automatic backups and switch between English and Chinese.
 
-Watch the 17-second demo and try the calculator.
+Version 4.0 adds an optional white dragon pet. Hover to see conversations, agents and context usage. Watch the [pet GIF](images/companion-en.gif) or [video](media/companion-en.mp4) and try the calculator.
 
 https://rong2005.github.io/codex-desk/en/
 

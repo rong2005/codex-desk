@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; script-src 'unsafe-inline' 'unsafe-eval'; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; object-src 'none'; form-action 'none'">
+<title>Codex Desk</title><style>@@dashboard.css@@</style></head>
+<body>
+ <header><div id="badge"></div><div class="grow"><b id="title">Codex Desk</b><div id="phase" class="muted"></div></div>
+  <button id="settings"></button><button id="close"></button></header>
+ <main>
+  <section id="meters"></section>
+  <div id="tools"><label><span id="glass"></span><input id="query" type="search" spellcheck="false" autocomplete="off"></label><select id="scope"></select></div>
+  <div id="notice" hidden></div>
+  <nav id="list"></nav>
+  <article id="focus" hidden>
+   <div id="single"></div>
+   <div id="children"></div>
+   <div id="params"></div>
+   <div id="feedback" role="status"></div>
+   <footer><button id="open"></button><button id="apply" disabled></button></footer>
+  </article>
+ </main>
+<script>@@icons.js@@</script><script>@@dashboard.js@@</script>
+</body></html>

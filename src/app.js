@@ -67,7 +67,7 @@ const close=()=>{if(dlg.open)dlg.close();dialogType=''}
 function scaleUI(){
  const w=innerWidth*100/prefs.zoom
  document.documentElement.lang=ENGLISH()?'en':'zh-CN'
- document.title=T('Codex 配置台 3.0','Codex Desk 3.0')
+ document.title=T('Codex 配置台 4.0','Codex Desk 4.0')
  document.documentElement.style.setProperty('--zoom',prefs.zoom/100)
  document.documentElement.classList.toggle('night',prefs.theme==='dark')
  $('desk').classList.toggle('narrow',w<1050);$('desk').classList.toggle('mini',w<868)
@@ -79,11 +79,12 @@ function prefsSave(){
 }
 function sidebar(){
  const filter=$('search')?.value||''
- $('brand').innerHTML=`<svg width="36" height="36" viewBox="0 0 36 36"><rect width="36" height="36" rx="10" fill="#4453d6"/><path d="M8 11h20M8 18h20M8 25h20" stroke="white" stroke-width="2" stroke-linecap="round"/><g stroke="#4453d6" stroke-width="1.8" fill="#fff"><circle cx="15" cy="11" r="3.7"/><circle cx="23" cy="18" r="3.7"/><circle cx="13" cy="25" r="3.7"/></g></svg><strong>${T('Codex 配置台','Codex Desk')}</strong><em>3.0</em>${ico('hideSide','x',T('关闭侧栏','Close sidebar'))}`
+ $('brand').innerHTML=`<svg width="36" height="36" viewBox="0 0 36 36"><rect width="36" height="36" rx="10" fill="#4453d6"/><path d="M8 11h20M8 18h20M8 25h20" stroke="white" stroke-width="2" stroke-linecap="round"/><g stroke="#4453d6" stroke-width="1.8" fill="#fff"><circle cx="15" cy="11" r="3.7"/><circle cx="23" cy="18" r="3.7"/><circle cx="13" cy="25" r="3.7"/></g></svg><strong>${T('Codex 配置台','Codex Desk')}</strong><em>4.0</em>${ico('hideSide','x',T('关闭侧栏','Close sidebar'))}`
  const desc=T('搜索项目或路径','Search projects')
  $('filter').innerHTML=`<div class="searchbar">${I('search',16)}<input id="search" placeholder="${desc}" aria-label="${desc}" autocomplete="off" value="${esc(filter)}">${btn('clear','','x','','id="clear" hidden '+tip(T('清空','Clear')))}</div>${ico('scan','refresh',T('重新扫描  F5','Refresh  F5'))}`
  $('search').oninput=search
- $('sidebottom').innerHTML=`<button class="helpLink" data-act="help">${I('book',18)}${T('新手指南','Quick start guide')}${I('right',15)}</button>
+ $('sidebottom').innerHTML=`<button class="helpLink petLink" data-act="pet">${I('spark',18)}${T('桌宠与启动','Pet & startup')}${I('right',15)}</button>
+ <button class="helpLink" data-act="help">${I('book',18)}${T('新手指南','Quick start guide')}${I('right',15)}</button>
  <div class="sideActions">${btn('add',T('添加项目','Add folder'),'plus')}${btn('deep',T('扫描目录','Scan folder'),'scan')}</div><div class="meta"><span class="row"><i class="dot"></i>${Object.keys(data.catalog).length} ${T('个模型','models')}</span><span>${T('已扫描','Scanned')} ${scanTime}</span></div>`
  search()
 }
@@ -454,6 +455,8 @@ async function action(b){
  }break
  case 'size':zoomBox();break
  case 'zoom':setSize(Number(b.dataset.z));break
+ case 'pet':await petSettings();break
+ case 'petSave':await savePet();break
  case 'help':case 'guide':help();break
  case 'showHint':close();prefs.hint=true;prefsSave();tab='model';content(true);break
  case 'hideHint':prefs.hint=false;prefsSave();content();break
