@@ -20,6 +20,7 @@ const gallery=()=>[
 ]
 async function petSettings(){
  const p=await call('petPrefs')
+ p.blink=p.blink!==false
  await Dragon.load()
  const row=(id,label,note)=>`<label class="petRow"><span><b>${label}</b><small>${note}</small></span><input id="pet-${id}" type="checkbox" role="switch" ${p[id]?'checked':''}><i></i></label>`
  const cards=gallery()
@@ -29,16 +30,17 @@ async function petSettings(){
  `<div class="petHero"><canvas id="petPic" width="400" height="400" aria-hidden="true"></canvas><div><small id="petCount"></small><h3 id="petTitle"></h3><p id="petCaption"></p><div class="row"><button id="petPrev" aria-label="${T('上一个姿势','Previous pose')}">${I('back',16)}</button><button id="petNext">${T('下一姿势','Next pose')} ${I('arrow',16)}</button><button id="petPlay"></button></div></div></div>
  ${row('show',T('显示桌宠','Show desktop pet'),T('单独开启后立即显示。若同时开启跟随，桌宠会随 Codex 出现和退出。','Show the pet now. With both switches on, it appears and exits with Codex.'))}
  ${row('follow',T('跟随 Codex 启动','Start with Codex'),follow)}
- ${row('blink',T('眨眼与睡眠闭眼','Blink and close eyes during sleep'),T('默认关闭，所有动作保留原画的睁眼笑脸。','Off by default. Keep the original open-eyed smile in every pose.'))}
+ ${row('blink',T('眨眼与睡眠闭眼','Blink and close eyes during sleep'),T('默认开启。专注时会少眨眼，睡着后自然闭眼。','On by default. She blinks between actions and closes her eyes to sleep.'))}
  ${row('private',T('隐藏对话与项目名称','Hide chat and project names'),T('适合录屏或共享桌面。对话只显示短编号。','Show short IDs when recording or screen sharing.'))}
  <div class="petSize"><b>${T('桌宠大小','Pet size')}</b><div>${[104,136,168,208].map((size,i)=>`<label><input type="radio" name="petSize" value="${size}" ${p.size===size?'checked':''}><span>${[T('小','S'),T('中','M'),T('大','L'),T('特大','XL')][i]}</span></label>`).join('')}</div></div>
  <small class="petHint">${T('桌宠从本机 Codex 记录估算状态和用量。连续工作按有活动任务的时间计，重叠任务只算一次。','Activity and usage come from local Codex records. Overlapping tasks count as one stretch of work.')}</small>`,
  `<small>${esc(status)} · ${p.monitor?T('监听中','Watching'):T('未监听','Watcher off')}</small>`+btn('close',T('取消','Cancel'))+btn('petSave',T('保存设置','Save settings'),'ok','primary'))
- Dragon.blink=p.blink===true
+ Dragon.blink=p.blink!==false
  $('pet-blink').onchange=e=>{Dragon.blink=e.target.checked}
  let i=0,playing=false,frame=0,last=-10,next=0
  const pic=$('petPic'),start=performance.now(),scene=new Dragon.Animator()
  const now=()=>(performance.now()-start)/1000
+ pic.onpointerenter=e=>scene.glance(now(),2*e.offsetX/pic.clientWidth-1)
  function show(n){
    i=(n+cards.length)%cards.length
    const [name,title,caption]=cards[i]

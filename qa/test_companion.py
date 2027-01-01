@@ -111,6 +111,7 @@ class Startup(unittest.TestCase):
             p = Path(d)
             exe = p / "Test App.exe"
             self.assertFalse(cp.preferences(p)["show"])
+            self.assertTrue(cp.preferences(p)["blink"])
             self.assertEqual(cp.apply(pref, p, exe), pref)
             self.assertEqual(state[0], '"' + str(exe) + '" --watch-codex')
             self.assertEqual(spawn.call_count, 2)
@@ -122,6 +123,7 @@ class Startup(unittest.TestCase):
                     cp.apply(pref, p, exe)
             self.assertEqual(state[0], "")
             self.assertFalse(cp.preferences(p)["show"])
+            self.assertTrue(cp.preferences(p)["blink"])
             with self.assertRaises(ValueError):
                 cp.apply({**pref, "size": 400}, p, exe)
 

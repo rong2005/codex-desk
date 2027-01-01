@@ -2,6 +2,16 @@
 
 [简体中文](../README.md) · [English](../README.en.md)
 
+## 4.2.0
+
+检查所有 16 个动作和 240 个有向过渡，共采样 13,808 帧，无空帧或边缘裁切。自动检查包括原画中立位校平、眨眼开关、睡眠闭眼、眼神先于头和上身移动、阅读换行、屏幕与键盘切换、悬停回应和睡眠时不被打扰。另验证原有配置、保存回读、双语设置和主窗口布局。
+
+打包版在 175% Windows 缩放下通过四档尺寸和原生悬停自检。面板隐藏时，2.2 秒样本约 31 帧/秒。测试验证轨迹、状态和窗口行为。自然感没有经过用户实验评分。
+
+All 16 actions and 240 ordered transitions passed across 13,808 sampled frames. Checks include neutral head alignment, blink controls, sleeping eyelids, eye and torso timing, line returns, keyboard checks, hover response and undisturbed sleep. Existing configuration, persistence, localization and layout tests were also run.
+
+The packaged app passed native checks at four sizes and 175% display scaling. It rendered around 31 fps in a 2.2-second sample with the dashboard hidden. Tests assess timing and window behavior. No human-subject realism score was collected.
+
 ## 4.1.1
 
 测试使用 512 × 512 的绘制坐标。对 16 个动作各采样 128 帧，另对 240 个有向切换各采样 49 帧。共检查 13,808 帧，没有空帧或边缘裁切。检查了切换中途收到新动作的连续性、尾巴各节总长度、睡眠时翅膀和尾尖的活动范围，以及笔记本的中线与转轴。

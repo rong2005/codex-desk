@@ -169,11 +169,12 @@ def check_dialog(browser, root, lang):
         p.wait_for_function('!!document.getElementById("petPic")?.dataset.rendered')
         p.locator("label.petRow").nth(0).click()
         p.locator("label.petRow").nth(1).click()
+        assert p.evaluate("Dragon.blink")
+        assert p.locator("#pet-blink").is_checked()
+        p.locator("label.petRow").nth(2).click()
         assert not p.evaluate("Dragon.blink")
         p.locator("label.petRow").nth(2).click()
         assert p.evaluate("Dragon.blink")
-        p.locator("label.petRow").nth(2).click()
-        assert not p.evaluate("Dragon.blink")
         p.locator(".petSize label").nth(2).click()
         p.wait_for_timeout(200)
         first = p.evaluate("document.getElementById('petPic').toDataURL()")
@@ -189,7 +190,7 @@ def check_dialog(browser, root, lang):
         assert not save.called
         p.locator("[data-act=petSave]").click()
         p.wait_for_selector("dialog[open]", state="hidden")
-        save.assert_called_once_with(dict(show=True, follow=True, private=False, blink=False, size=168))
+        save.assert_called_once_with(dict(show=True, follow=True, private=False, blink=True, size=168))
         assert not s.errors, s.errors
         p.close()
 

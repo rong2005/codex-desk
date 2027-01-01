@@ -33,7 +33,8 @@
     if (!pixels || !m || m.role !== 'frame' || !Number.isFinite(m.time)) return
     try {
       if (!scene) scene = new Dragon.Animator(m.pose, m.time)
-      Dragon.blink = m.blink === true
+      Dragon.blink = m.blink !== false
+      if (Number.isFinite(m.glance)) scene.glance(m.time, m.glance)
       scene.draw(stage, m.time, m.pose)
       const n = stage.width
       const src = stage.getContext('2d').getImageData(0, 0, n, n).data

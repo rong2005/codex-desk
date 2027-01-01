@@ -1,6 +1,13 @@
 # 版本记录 · Changelog
 
-[简体中文](README.md) · [English](README.en.md) · [v4.1.1](https://github.com/rong2005/codex-desk/releases/tag/v4.1.1)
+[简体中文](README.md) · [English](README.en.md) · [v4.2.0](https://github.com/rong2005/codex-desk/releases/tag/v4.2.0)
+
+## 4.2.0
+
+- 白龙娘默认睁眼、眨眼，睡着后闭眼。待命头部摆正，读书、喝茶、打字时各有注视目标。视线、头部、肩膀和手臂分时响应。
+- 增加待命时的重心转移和短暂的悬停回应。原画与电脑居中布局保持不变。[研究依据与动画设计](docs/ATTENTION.md)
+- Blinking and sleep closure are on by default. The upright character looks toward activity-specific targets with coordinated eyes, head, shoulders and hands.
+- Added weight shifts and brief hover acknowledgments. The original portrait and centered laptop are preserved. [Motion design](docs/ATTENTION.md#english)
 
 ## 4.1.1
 

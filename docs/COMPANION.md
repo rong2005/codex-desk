@@ -1,6 +1,6 @@
 # GPT 娘桌宠 · Desktop companion
 
-[中文首页](../README.md) · [English home](../README.en.md) · [English guide](#english) · [Windows x64](https://github.com/rong2005/codex-desk/releases/tag/v4.1.1)
+[中文首页](../README.md) · [English home](../README.en.md) · [English guide](#english) · [Windows x64](https://github.com/rong2005/codex-desk/releases/tag/v4.2.0)
 
 ## 简体中文
 
@@ -9,7 +9,7 @@
 1. 将 EXE 放在固定目录。打开配置台左侧的 **桌宠与启动**，勾选 **显示桌宠**。选定大小后点击 **保存设置**。
 2. 若要与 Codex 一同启动和退出，再勾选 **跟随 Codex 启动**。只勾选跟随时，下一次检测到 Codex 会打开配置台主窗口。只勾选显示时，桌宠立即出现，以后打开配置台时也会出现。
 3. 按住左键拖动角色。悬停约 0.2 秒展开看板。指针可以移到面板里，离开两者约 0.6 秒后看板收起。右键菜单可打开配置台、关闭显示或本次退出。
-4. **眨眼与睡眠闭眼** 默认关闭。所有动作使用同一张原画，眼睛和笑容保持不变。勾选后会在原画上叠加眼皮动作。
+4. **眨眼与睡眠闭眼** 默认开启，可单独关闭。待命时头摆正，视线先于头和肩膀移动。读书会换行，打字主要看屏幕，喝茶先看杯沿。悬停时她会短暂回应，睡着时保持休息。[动作设计与研究依据](ATTENTION.md)
 5. 设置页选 **连续播放** 预览全部动画，停止连播后，选中的动作仍会继续。也可以在[动作小剧场](https://rong2005.github.io/codex-desk/pet.html)切换动作、暂停或调节速度。
 
 [观看中文视频](https://rong2005.github.io/codex-desk/#companion) · [查看动图](images/dragon-live.gif)
@@ -26,9 +26,9 @@
 
 空闲从桌宠打开或所有任务结束时起算。若启动时已有任务，尽量沿用最早的在途任务起点。多个任务重叠时只累计一次，等审批或等回复的在途任务也算活动。姿势只改变显示，不会暂停任务。状态通常每 2–4 秒刷新。长时间没有更新的记录会标记为待确认。短于刷新间隔的变化可能看不到。
 
-### 从 4.0 升级
+### 从旧版升级
 
-在旧版关闭显示和跟随，保存后退出旧版。将 4.1.1 放在固定目录，打开「桌宠与启动」重新启用。程序会记住原来的桌宠位置。
+在旧版关闭显示和跟随，保存后退出旧版。将 4.2.0 放在固定目录，打开「桌宠与启动」重新启用。程序会记住原来的桌宠位置和偏好。如果旧版保存了关闭眨眼的偏好，请重新勾选并保存。
 
 ### 看板和权限
 
@@ -50,7 +50,7 @@ This original white dragon programmer has 16 animations. Both the desktop pet an
 1. Keep the EXE in a permanent folder. Select **Pet & startup** in the sidebar, turn on **Show desktop pet**, choose a size and save.
 2. Turn on **Start with Codex** to follow Codex and exit when it closes. With only that switch on, the watcher opens the settings window when it detects Codex. With only the pet enabled, it appears now and whenever you launch Codex Desk.
 3. Drag to move. Hover for about 0.2 seconds, then move into the dashboard. After the pointer leaves both surfaces for 0.6 seconds, the dashboard hides. Right-click to open settings, hide the pet or quit until the next launch.
-4. **Blink and close eyes during sleep** is off by default. Every animation uses the same original portrait and smile. Enable this option to add moving eyelids.
+4. **Blink and close eyes during sleep** is on by default. You can turn it off. The pet stands upright, looks at task targets and briefly acknowledges a hover when awake. [Motion design and sources](ATTENTION.md#english)
 5. Choose **Play all** to preview the full set. Stop the tour to keep a single action moving. The [motion studio](https://rong2005.github.io/codex-desk/pet.html?en) lets you switch, slow down and pause animations. [Watch the 57-second video](https://rong2005.github.io/codex-desk/en/#companion).
 
 | State | Trigger | Poses |
@@ -65,9 +65,9 @@ This original white dragon programmer has 16 animations. Both the desktop pet an
 
 Idle time begins when the pet opens or all tasks finish. The pet uses the earliest available active start time when joining ongoing work. Overlapping tasks count once. Turns waiting for approval or input count as active. Poses never pause work. Status normally refreshes every 2–4 seconds. A long gap in updates marks the state as unknown. Very short tasks can fall between samples.
 
-### Upgrading from 4.0
+### Upgrading from earlier builds
 
-Turn off both options in the old app, save and exit. Put the new EXE in a permanent folder. Re-enable both options in 4.1.1. The position is preserved.
+Turn off both options in the old app, save and exit. Put the new EXE in a permanent folder. Re-enable both options in 4.2.0. Your position and preferences are preserved. If a previous version saved blinking as off, enable it once and save.
 
 ### Conversations and approvals
 

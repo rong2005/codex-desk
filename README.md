@@ -1,5 +1,5 @@
 <p align="center">
-  <strong>简体中文</strong>　·　<a href="README.en.md">English</a>　·　<a href="https://rong2005.github.io/codex-desk/">产品主页</a>　·　<a href="https://rong2005.github.io/codex-desk/#limits">在线试算</a>　·　<a href="https://github.com/rong2005/codex-desk/releases/tag/v4.1.1">全部下载</a>
+  <strong>简体中文</strong>　·　<a href="README.en.md">English</a>　·　<a href="https://rong2005.github.io/codex-desk/">产品主页</a>　·　<a href="https://rong2005.github.io/codex-desk/#limits">在线试算</a>　·　<a href="https://github.com/rong2005/codex-desk/releases/tag/v4.2.0">全部下载</a>
 </p>
 
 <p align="center">
@@ -7,20 +7,20 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/rong2005/codex-desk/releases/download/v4.1.1/CodexDesk-Python-4.1.1.exe"><img src="docs/brand/exe-zh.png" width="290" alt="直接下载 Windows 版 EXE"></a>&nbsp;&nbsp;<a href="https://github.com/rong2005/codex-desk/releases/download/v4.1.1/CodexDesk-4.1.1-Windows-x64.zip"><img src="docs/brand/zip-zh.png" width="212" alt="下载 Windows x64 便携 ZIP"></a>
+  <a href="https://github.com/rong2005/codex-desk/releases/download/v4.2.0/CodexDesk-Python-4.2.exe"><img src="docs/brand/exe-zh.png" width="290" alt="直接下载 Windows 版 EXE"></a>&nbsp;&nbsp;<a href="https://github.com/rong2005/codex-desk/releases/download/v4.2.0/CodexDesk-4.2.0-Windows-x64.zip"><img src="docs/brand/zip-zh.png" width="212" alt="下载 Windows x64 便携 ZIP"></a>
 </p>
 
 <p align="center">
-  <a href="https://github.com/rong2005/codex-desk/releases/tag/v4.1.1"><img src="docs/brand/v4.svg" width="93" alt="v4.1.1"></a> <a href="https://github.com/rong2005/codex-desk/releases/tag/v4.1.1"><img src="docs/brand/badge-win.png" width="140" alt="Windows x64"></a> <a href="docs/BUILD.zh-CN.md"><img src="docs/brand/badge-py.png" width="130" alt="Python 3.12"></a> <a href="LICENSE"><img src="docs/brand/badge-mit.png" width="78" alt="MIT"></a> <a href="README.en.md"><img src="docs/brand/badge-lang.png" width="108" alt="中文 / English"></a>
+  <a href="https://github.com/rong2005/codex-desk/releases/tag/v4.2.0"><img src="docs/brand/v4.svg" width="93" alt="v4.2.0"></a> <a href="https://github.com/rong2005/codex-desk/releases/tag/v4.2.0"><img src="docs/brand/badge-win.png" width="140" alt="Windows x64"></a> <a href="docs/BUILD.zh-CN.md"><img src="docs/brand/badge-py.png" width="130" alt="Python 3.12"></a> <a href="LICENSE"><img src="docs/brand/badge-mit.png" width="78" alt="MIT"></a> <a href="README.en.md"><img src="docs/brand/badge-lang.png" width="108" alt="中文 / English"></a>
 </p>
 
 **Codex 配置台** 让你在 Windows 上按项目设置并发和推理档位。主代理和子代理可以各选一个模型，改动保存前会列出涉及的文件和新旧值。
 
-## 4.1.1 · 会眨眼、摇尾巴和敲键盘的桌宠
+## 4.2 · 会眨眼、摇尾巴和敲键盘的桌宠
 
 [**在线试玩全部 16 个动作**](https://rong2005.github.io/codex-desk/pet.html) · [看完整演示](https://rong2005.github.io/codex-desk/#companion) · [使用、隐私与停用](docs/COMPANION.md)
 
-所有动作都保留白龙娘原画里的眼睛、笑容和刘海。她会呼吸、扇翅膀、举杯、翻书、交替敲键盘。眨眼与睡眠闭眼可单独开启。电脑正对角色，手指分组敲键，手腕轻压。翅膀抬起后回落，尾巴从根部带动尾尖。还可以在动作中途改选另一个姿势。
+她会直立待命，偶尔侧看、换脚放松。读书时视线沿文字移动，打字时看着屏幕、偶尔确认按键。悬停时她会短暂看向你，再回到手头的事。眨眼与睡眠闭眼默认开启，随时可以关闭。[动作研究与设计](docs/ATTENTION.md)
 
 <p align="center"><a href="https://rong2005.github.io/codex-desk/pet.html"><img src="docs/images/dragon-live.gif" alt="白龙娘从待命、打字、疲劳到入睡的连续动作" width="292"></a></p>
 
@@ -51,7 +51,7 @@
 
 ## 第一次使用
 
-1. 在 [Releases](https://github.com/rong2005/codex-desk/releases/latest) 下载 **CodexDesk-Python-4.1.1.exe**，或下载包含说明和第三方许可的 Windows 压缩包。程序内置 Python，使用 Windows 10/11 x64 和 Microsoft Edge WebView2 Runtime。
+1. 在 [Releases](https://github.com/rong2005/codex-desk/releases/latest) 下载 **CodexDesk-Python-4.2.exe**，或下载包含说明和第三方许可的 Windows 压缩包。程序内置 Python，使用 Windows 10/11 x64 和 Microsoft Edge WebView2 Runtime。
 2. 左侧选中项目，核对项目名下的配置路径。只改一个项目时选它的文件夹。想为所有未单独设置的项目提供默认值时，选「全局设置」。
 3. 点击「推荐预设」，或手动设置主代理与子代理。选择「预览并保存」查看涉及哪些文件和字段，再确认。打开程序、切换语言和选择预设都不会直接改写 Codex 配置。
 4. 在该项目中新建 Codex 对话。若修改了固定检查，请在 Codex 的 `/hooks` 中审核并信任新规则。旧对话可能保留原来的参数。

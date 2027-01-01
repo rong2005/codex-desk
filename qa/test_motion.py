@@ -61,25 +61,49 @@ CHECK = r"""() => {
     if(delta(midway,scene.pose(4.29))>.0001)issues.push(['interrupt',from,to])
     pairs.push([from,to])
  }
- // Force exactly the same head transform through a blink and a sleeping state.
- // The portrait must be identical unless the optional eyelid switch is enabled.
- const face=document.createElement('canvas')
- face.width=face.height=512
- function eyeSample(t,blink,asleep){
-   Dragon.blink=blink
-   const pose={...targets('stand',0,0),x:0,tilt:0,y:0,asleep}
-   Dragon.draw(face,pose,t)
-   // The lids span both irises. Exclude the outer translucent hair strands
-   // where background locks can move under the portrait.
-   return face.getContext('2d').getImageData(209,161,89,37).data
+ // Verify pixels on the original iris texture, gesture timing and the eye/head/shoulder sequence.
+ const face=document.createElement('canvas');face.width=face.height=512
+ function sample(p,withBlink=true){
+   Dragon.blink=withBlink
+   Dragon.draw(face,p,1.45)
+   return face.getContext('2d').getImageData(211,161,90,39).data
  }
- function same(a,b){return a.every((v,i)=>v===b[i])}
- const eyeSampleOpen=eyeSample(1,false,0)
- if(!same(eyeSampleOpen,eyeSample(1.42,false,0))||!same(eyeSampleOpen,eyeSample(1.42,false,1)))issues.push('portrait drift')
- if(same(eyeSampleOpen,eyeSample(1.42,true,0))||same(eyeSampleOpen,eyeSample(1,true,1)))issues.push('eyelid opt-in')
- Dragon.blink=false
- let closed=targets('stand',1.42,1.42)
- if(closed.left!==0||closed.right!==0||targets('stand',1.9,1.9).left!==1)issues.push('blink')
+ const diff=(a,b)=>a.reduce((n,v,i)=>n+(Math.abs(b[i]-v)>12),0)
+ if(!Dragon.blink)issues.push('default blink')
+ const neutral=targets('stand',0,0),closed=targets('stand',1.45,1.45)
+ const open=sample(neutral)
+ const shut=sample({...neutral,closure:closed.closure})
+ const turned=sample({...neutral,gx:15,gy:5})
+ if(diff(open,shut)<550||diff(open,turned)<240||diff(open,sample({...neutral,closure:1},false))>0)issues.push('lids or gaze pixels')
+ Dragon.blink=true
+ const g=Dragon.geometry
+ if(Math.abs(g.level-Math.atan2(46,181))>1e-5||g.neck(neutral).roll!==0||neutral.yaw||neutral.pitch)issues.push('neutral alignment')
+ const glanceAt=a=>targets('stand',a,a)
+ if(glanceAt(2.9).yaw*glanceAt(26.7).yaw>=0)issues.push('idle variation')
+ for(let j=0;j<2400;j++){
+    const a=j/100
+    if(g.blink('type',a)>.55){
+       const {lk,rk}=g.keys(a)
+       if(Math.max(lk,rk)>.12)issues.push('blink during key strike')
+    }
+ }
+ const early=glanceAt(1.85),following=glanceAt(1.95),settled=glanceAt(2.66)
+ if(!(early.gx<-6&&Math.abs(early.yaw)<1e-7&&following.yaw<-.01&&Math.abs(following.torsoX)<.00001&&settled.torsoX<-2))issues.push('eyes head torso order')
+ const reading=targets('book',1.23,1.23),lowerLine=targets('book',1.7,1.7)
+ if(!(reading.focusX>0&&lowerLine.focusX<0&&lowerLine.focusY>reading.focusY))issues.push('reading sweep')
+ if(!(targets('type',.73,.73).pitch>.12&&targets('type',1.88,1.88).pitch>.2&&targets('tea',.1,.1).gy>4))issues.push('attention targets')
+ const play=new Animator('stand')
+ play.glance(.1,1)
+ if(!(play.draw(face,.61).yaw>.1&&play.draw(face,2.4).yaw<0))issues.push('hover return')
+ const sleeping=new Animator('curl')
+ sleeping.glance(.1,1)
+ if(sleeping.draw(face,.58).closure<.999||sleeping.greeting)issues.push('hover woke pet')
+ for(const name of ['nap','flop','curl']){
+   if(targets(name,2,2).closure<.999)issues.push('sleep blink')
+ }
+ for(let t=0;t<23.8;t+=.06)if(g.neck(glanceAt(t)).roll!==0)issues.push('resting roll')
+ const once=targets('stand',1.45,1.45),back=targets('stand',1.89,1.89)
+ if(once.left!==0||once.right!==0||back.left!==1)issues.push('blink')
  // Measure a full typing cycle. Fingertips actuate independently of the head.
  const {neck,keys,wingAngles,screen,hinge,tailPoints}=Dragon.geometry
  const range=a=>Math.max(...a)-Math.min(...a)

@@ -60,10 +60,331 @@ window.Dragon = (() => {
     flop: 1.14,
     relief: 1.05,
   }
-  function blink(t) {
-    let f = t % 10.8
-    let d = min(...[1.42, 4.89, 5.23, 9.18].map((v) => abs(f - v)))
-    return ease((d - 0.022) / 0.102)
+  // Scene targets in horizontal / vertical visual degrees, positive down.
+  // Keys define fixations, never a sine-wave scan across an object.
+  const attention = {
+    stand: [
+      23.8,
+      [
+        [0, 0, 0],
+        [1.78, -26, -4],
+        [3.47, -13, 6],
+        [4.69, 0, 0],
+        [7.58, 22, -9],
+        [9.56, 9, -4],
+        [10.51, 0, 0],
+        [13.95, -18, 15],
+        [15.86, 0, 0],
+        [18.95, 29, 5],
+        [20.77, 15, 1],
+        [21.72, 0, 0],
+      ],
+    ],
+    stretch: [
+      5.9,
+      [
+        [0, -3, -4],
+        [0.54, -11, -20],
+        [2.2, 9, -14],
+        [3.21, 2, 2],
+        [4.2, 0, 0],
+      ],
+    ],
+    tea: [
+      9.65,
+      [
+        [0, -7, 32],
+        [0.82, -2, 26],
+        [1.8, 0, 14],
+        [2.32, 0, -7],
+        [3.25, 0, 8],
+        [3.87, 2, 29],
+        [4.88, 1, 32],
+        [5.85, 19, 4],
+        [7.47, 13, 1],
+        [8.3, -7, 32],
+      ],
+    ],
+    book: [
+      4.9,
+      [
+        [0, -18, 26],
+        [0.31, -9, 26],
+        [0.57, 0, 26],
+        [0.88, 7, 26],
+        [1.18, 15, 26],
+        [1.48, -17, 30],
+        [1.77, -9, 30],
+        [2.09, 2, 30],
+        [2.38, 10, 30],
+        [2.68, 16, 30],
+        [2.98, -12, 33],
+        [3.23, -3, 33],
+        [3.49, 19, 27],
+        [3.89, 9, 26],
+        [4.22, -7, 25],
+        [4.54, -18, 26],
+      ],
+    ],
+    yawn: [
+      3.72,
+      [
+        [0, 0, 2],
+        [0.57, 0, -9],
+        [1.5, -3, -15],
+        [2.38, -4, 6],
+        [3.17, 0, 2],
+      ],
+    ],
+    rub: [
+      4.9,
+      [
+        [0, -11, 12],
+        [0.63, -8, 18],
+        [2.75, 0, 21],
+        [3.93, -11, 12],
+      ],
+    ],
+    nap: [6, [[0, -5, 22]]],
+    curl: [6, [[0, -3, 8]]],
+    open: [
+      4.5,
+      [
+        [0, -20, 34],
+        [0.66, -15, 25],
+        [1.05, 0, 18],
+        [1.6, 1, 24],
+        [4, -20, 34],
+      ],
+    ],
+    ready: [
+      6.7,
+      [
+        [0, 0, 17],
+        [0.37, -16, 6],
+        [1.17, 0, 1],
+        [2.45, 0, 19],
+        [3.47, -11, 18],
+        [4.1, 10, 18],
+        [5.75, 0, 17],
+      ],
+    ],
+    type: [
+      11.85,
+      [
+        [0, -9, 20],
+        [0.49, 0, 20],
+        [1.22, 9, 20],
+        [1.58, 3, 32],
+        [1.91, -9, 22],
+        [2.75, -1, 22],
+        [3.47, 8, 22],
+        [4.16, 15, 22],
+        [4.83, 1, 12],
+        [5.3, -13, 20],
+        [5.99, -6, 20],
+        [6.53, 1, 21],
+        [7.13, 8, 21],
+        [7.48, -3, 34],
+        [8.04, -9, 24],
+        [8.64, 5, 23],
+        [9.3, 11, 22],
+        [9.93, 17, 23],
+        [10.85, 0, 16],
+        [11.44, -9, 20],
+      ],
+    ],
+    neck: [
+      5.3,
+      [
+        [0, 0, 19],
+        [0.39, 17, 3],
+        [1.06, 24, -6],
+        [2.61, 6, 12],
+        [3.4, 0, 19],
+      ],
+    ],
+    tired: [
+      8.3,
+      [
+        [0, -7, 22],
+        [1.22, 6, 22],
+        [2.32, 2, 30],
+        [3.85, 1, 33],
+        [5.11, -13, 19],
+        [6.06, -5, 20],
+        [6.84, 7, 21],
+        [7.81, -7, 22],
+      ],
+    ],
+    dizzy: [
+      5.8,
+      [
+        [0, -6, 23],
+        [1.38, 9, 27],
+        [2.48, 0, 30],
+        [4, 4, 22],
+        [5, -6, 23],
+      ],
+    ],
+    flop: [5, [[0, 0, 11]]],
+    relief: [
+      6,
+      [
+        [0, 0, 24],
+        [0.69, 1, 7],
+        [1.04, 0, -8],
+        [2.14, 0, 1],
+        [5.44, 0, 24],
+      ],
+    ],
+  }
+  const radians = PI / 180
+  const rest = (a, b) => Math.max(-b, Math.min(b, a))
+  function look(name, age, lag, duration) {
+    const [period, frames] = attention[name],
+      u = cycle(age - lag, period)
+    let j = frames.length - 1
+    while (j > 0 && frames[j][0] > u) --j
+    const [at, x, y] = frames[j],
+      last = frames[(j + frames.length - 1) % frames.length]
+    const k = glide((u - at) / duration)
+    let az = mix(last[1], x, k),
+      alt = mix(last[2], y, k)
+    // Vary the side and size of a quiet glance on later idle passes. Both
+    // ends of this schedule are neutral so a new pass cannot introduce a cut.
+    if (name === 'stand') {
+      const pass = Math.floor((age - lag) / period)
+      if (pass > 0) {
+        az *= (pass % 2 ? -1 : 1) * (0.88 + 0.11 * sin(pass * 4.4))
+        alt *= 0.8 + 0.16 * cos(pass * 2.9)
+      }
+    }
+    return [az, alt]
+  }
+  function attentionPose(s, name, t, a) {
+    const fastRead = name === 'book'
+    const eyes = look(name, a, 0, 0.091)
+    const focus = look(name, a, 0.082, fastRead ? 0.213 : 0.38)
+    const upper = look(name, a, 0.175, fastRead ? 0.262 : 0.58)
+    const asleep = clamp(s.asleep * 1.17)
+    const factor = fastRead ? 0.31 : name === 'type' ? 0.32 : name === 'tired' ? 0.23 : 0.63
+    const yaw = rest(focus[0] * factor, 17.5)
+    const pitch = rest(focus[1] * (name === 'type' ? 0.49 : 0.55), 18.5)
+    const offset = upper[0] * (fastRead ? 0.05 : name === 'type' ? 0.042 : 0.18)
+    const down = upper[1] * 0.158
+    const nod = gesture(cycle(a, 8.3), 2.5, 1.6, 1.2, 1.42)
+    s.yaw = yaw * radians
+    s.pitch = (pitch + (name === 'tired' ? 3.4 * nod : 0)) * radians
+    s.torsoX = offset
+    s.torsoDown = down
+    s.spineRoll = -offset * 0.009
+    s.gx = rest((eyes[0] - yaw) * 1.19, 17.5)
+    s.gy = rest((eyes[1] - pitch) * 1.17, 17)
+    s.focusX = eyes[0]
+    s.focusY = eyes[1]
+    s.vergence = clamp(eyes[1] / 33) * 2.05
+    const squeeze = max(asleep, s.yawn * 0.99, s.happy * 0.95)
+    // A paused glance, a line return or a typing break is preferable to a blink on contact.
+    s.closure = max(squeeze, blink(name, a))
+    s.wink = clamp(s.cushion * 1.12)
+    s.left = 1 - max(s.closure, s.wink)
+    s.right = 1 - s.closure
+    s.chin = down * 1.3
+    s.balance = 0
+    s.heel = 0
+    s.shoulderAsym = 0
+    s.pageReach = 0
+    if (name === 'stand') {
+      const u = cycle(a, 23.8)
+      s.tilt = 0
+      s.balance = gesture(u, 4.88, 1.11, 3.61, 1.25) - gesture(u, 12.26, 1.04, 4.04, 1.22)
+      s.heel = gesture(u, 5.46, 0.51, 2.45, 1.22) - gesture(u, 12.92, 0.61, 2.85, 0.96)
+      s.lean = 6 * s.balance
+      s.x = 4.8 * s.balance
+      s.shoulderAsym = 2 * s.balance
+      s.lx += 5 * s.balance + 1.45 * offset
+      s.rx += 5 * s.balance + 1.45 * offset
+      s.ly += down + 1.25 * s.balance
+      s.ry += down - 1.25 * s.balance
+    } else if (name === 'book') {
+      const u = cycle(a, 4.9)
+      const turning = [0, 2, 5, 7].includes(Math.floor(cycle(a, 49) / 4.9))
+      const turn = turning ? gesture(u, 3.47, 0.48, 0.18, 0.62) : 0
+      if (!turning) s.read = 0
+      s.pageReach = turn
+      s.rx = 329 - (turning ? 64 * gesture(u, 3.87, 0.52, 0, 0.45) : 0)
+      s.ry = 367 - 58 * turn - (turning ? 26 * gesture(u, 3.92, 0.27, 0.14, 0.46) : 0)
+      s.lx += turn * 4
+      s.ly += turn * 3
+      s.shoulderAsym = -6 * turn
+      s.tilt = 0
+      s.x = 0
+      s.y = 6 + turn * 2
+    } else if (name === 'type') {
+      const assess = gesture(cycle(a, 11.85), 4.59, 0.31, 0.43, 0.4)
+      s.lean = -1.8 * assess
+      s.shoulderAsym = 0.75 * (s.rk - s.lk)
+      s.tilt = 0.003 * assess
+      s.ly += 0.6 * assess
+      s.ry += 0.6 * assess
+      s.chin += 1.5 * gesture(cycle(a, 11.85), 7.51, 0.2, 0.2, 0.23)
+    } else if (name === 'tea') {
+      s.shoulderAsym = 1.4 * s.happy
+      s.lx += offset * 0.67
+      s.rx += offset * 0.67
+      s.ly += 4.4 * s.happy
+      s.ry += 4.4 * s.happy
+      s.chin -= 2.5 * s.happy
+    } else if (name === 'open') {
+      s.shoulderAsym = 4.5 * gesture(a, 0.26, 0.5, 0.25, 0.6)
+    } else if (name === 'ready') {
+      s.shoulderAsym = 5.2 * gesture(cycle(a, 6.7), 0.26, 0.48, 0.39, 0.78)
+    } else if (name === 'neck') {
+      s.shoulderAsym = -6 * gesture(cycle(a, 5.3), 0.05, 0.69, 1.21, 1.11)
+    } else if (name === 'tired') {
+      s.shoulderAsym = 4
+      s.tilt *= 0.66
+      s.ly += 6
+    } else if (name === 'rub') {
+      s.shoulderAsym = 4.5
+      s.ly += 6
+    } else if (name === 'curl') {
+      s.tilt = -1.01 + 0.007 * breath(t * 0.855)
+      s.chin = 1.1
+    } else if (name === 'flop') {
+      s.tilt = 0.24 + 0.006 * breath(t * 0.855)
+      s.chin = 1
+    } else if (name === 'relief') {
+      s.ly += 2 * s.breathe
+      s.ry += 2 * s.breathe
+    }
+  }
+  // Measured blink profiles close more quickly than they reopen.
+  // These scene-specific beat times are artistic choices, not biological constants.
+  const blinkWindows = {
+    stand: [23.8, 1.45, 5.03, 9.91, 10.28, 15.57, 19.96, 22.64],
+    type: [23.7, 1.56, 4.91, 11.15, 16.92, 21.04],
+    tea: [9.65, 4.54, 7.21],
+    book: [9.8, 1.44, 7.84],
+    tired: [8.3, 0.22, 2.04, 3.84, 6.4],
+    ready: [6.7, 1.95, 4.82],
+    open: [4.5, 1.77],
+    neck: [5.3, 1.3, 3.2],
+    dizzy: [5.8, 0.99, 2.32, 4.02],
+  }
+  function blink(name, age) {
+    const plan = blinkWindows[name] || [10.9, 1.79, 5.37, 8.97]
+    const u = cycle(age, plan[0])
+    let value = 0
+    for (let i = 1; i < plan.length; i++) {
+      const loop = Math.floor(age / plan[0])
+      const jitter = loop === 0 ? 0 : (name === 'stand' ? 0.22 : 0.049) * sin(2.183 * loop + 4.7 * i)
+      const when = plan[i] + jitter
+      const scale = name === 'tired' || name === 'dizzy' ? 1.58 : 1 + 0.08 * sin(i * 5.38 + loop)
+      value = max(value, gesture(u, when - 0.094 * scale, 0.094 * scale, 0.024 * scale, 0.187 * scale))
+    }
+    return value
   }
   // Minimum jerk paths start and finish with zero velocity and acceleration.
   const glide = (x) => ((x = clamp(x)), x * x * x * (10 + x * (6 * x - 15)))
@@ -153,19 +474,18 @@ window.Dragon = (() => {
   // The neck is the joint between the chin and the collar. Neutral alignment
   // compensates for the portrait's head tilt when facing the laptop.
   function neck(s) {
-    const upright = 0.215 * s.laptop * (1 - 0.74 * s.shake)
     const nod = s.tilt * 0.78
     const arm = 74 * (1 - 0.9 * s.side - 0.8 * s.shake)
     return {
-      roll: upright + nod,
-      x: 256 + s.x + arm * (sin(upright + nod) - sin(upright)),
-      y: 149 + 29 * s.sit + s.y + 15 * s.side + 12 * s.shake + arm * (cos(upright) - cos(upright + nod)),
+      roll: nod,
+      x: 256 + s.x + arm * sin(nod) + 1.2 * s.torsoX,
+      y: 149 + 29 * s.sit + s.y + 15 * s.side + 12 * s.shake + arm * (1 - cos(nod)) + s.chin,
     }
   }
   function targets(name, t, a) {
     const hand = 0.68 * wave(t, 5.8) + 0.32 * wave(t, 9.7, -1.2),
       b = breath(t)
-    const gaze = wave(t, 6.7) * 2.2 + 1.5 * wave(t, 3.29)
+    const gaze = 0
     const s = {
       sit: 1,
       x: 0,
@@ -533,11 +853,9 @@ window.Dragon = (() => {
         })
       }
     }
-    const close = blink(t)
-    s.left *= close
-    s.right *= close
+    attentionPose(s, name, t, a)
     s.y += s.breathe
-    s.tilt += 0.0035 * hand
+    if (name !== 'stand') s.tilt += 0.0021 * hand
     return s
   }
   class Animator {
@@ -546,6 +864,8 @@ window.Dragon = (() => {
       this.born = clock
       this.from = null
       this.duration = 0
+      this.greeting = null
+      this.lastGreeting = -100
     }
     pose(t) {
       const time = max(0, t - this.born),
@@ -567,6 +887,13 @@ window.Dragon = (() => {
                 : v
         if (['book', 'cup', 'cushion', 'laptop', 'hug'].includes(k))
           j = s[k] < f[k] ? ease(u * 1.68) : ease((u - 0.2) / 0.8)
+        if (['gx', 'gy', 'focusX', 'focusY', 'vergence'].includes(k)) j = glide(time / 0.105)
+        if (['yaw', 'pitch'].includes(k)) j = glide((time - 0.08) / min(0.48, this.duration - 0.09))
+        if (['torsoX', 'torsoDown', 'spineRoll', 'shoulderAsym', 'chin'].includes(k))
+          j = glide((time - 0.17) / (this.duration - 0.17))
+        if (['closure', 'wink'].includes(k)) j = glide(time / 0.34)
+        if (['lx', 'ly', 'rx', 'ry', 'fist', 'grip'].includes(k))
+          j = glide((time - 0.105) / (this.duration - 0.105))
         s[k] = mix(f[k] ?? 0, s[k], j)
       }
       const distance = (a, b) => min(1, hypot(f[a] - s[a], f[b] - s[b]) / 100)
@@ -595,9 +922,41 @@ window.Dragon = (() => {
       this.name = name
       this.born = t
     }
+    // Respond once to an actual hover. Nothing follows the global cursor,
+    // and sleep, sipping, yawning and eye rubbing take precedence.
+    glance(t, offset) {
+      if (t - this.lastGreeting < 5.8 || !['stand', 'type', 'ready', 'book', 'tired'].includes(this.name))
+        return
+      this.lastGreeting = t
+      this.greeting = { at: t, x: rest(offset, 1) }
+    }
+    respond(p, t) {
+      if (!this.greeting) return
+      const a = t - this.greeting.at
+      if (a > 2.12) {
+        this.greeting = null
+        return
+      }
+      const k = (1 - p.asleep) * (1 - p.side) * (1 - p.shake) * (1 - p.yawn) * (1 - p.cup) * (1 - p.pageReach)
+      const eyes = gesture(a, 0, 0.106, 1.08, 0.17) * k
+      const skull = gesture(a, 0.084, 0.39, 0.76, 0.57) * k
+      const body = gesture(a, 0.21, 0.48, 0.6, 0.58) * k
+      const v = this.greeting.x
+      p.gx = mix(p.gx, 11 * v, eyes)
+      p.gy = mix(p.gy, -5, eyes)
+      p.vergence *= 1 - eyes
+      p.yaw = mix(p.yaw, 0.18 * v, skull)
+      p.pitch = mix(p.pitch, -0.049, skull)
+      p.chin = mix(p.chin, -1, body)
+      p.torsoX = mix(p.torsoX, 3.7 * v, body)
+      p.spineRoll = mix(p.spineRoll, -0.02 * v, body)
+      p.torsoDown = mix(p.torsoDown, -1.35, body)
+      p.y += 1.55 * gesture(a, 0.64, 0.18, 0.04, 0.24) * k
+    }
     draw(canvas, t, pose) {
       if (pose) this.cue(pose, t)
       const r = this.pose(t)
+      this.respond(r, t)
       draw(canvas, r, t)
       return r
     }
@@ -683,7 +1042,7 @@ window.Dragon = (() => {
     group(
       x,
       y,
-      0.2 * s.tilt,
+      0.2 * s.tilt - 0.075 * s.yaw,
       0.93,
       min(
         (490 - y) / 280,
@@ -695,7 +1054,7 @@ window.Dragon = (() => {
       grad(0, 31, 0, 267, '#aaa3ce', '#f4efff', '#cac3ed', '#b5b5df', '#8077af'),
     )
     for (const side of [-1, 1]) {
-      group(0, 0, side * (0.018 * wave(t, 5.16, side * 0.3) + 0.006 * s.wing), side, 1)
+      group(0, 0, side * (0.018 * wave(t, 5.16, side * 0.3) + 0.006 * s.wing) - 0.045 * s.yaw, side, 1)
       path(
         'M68 17 C122 48 89 91 136 124 C180 164 122 194 160 201 Q128 210 119 185 C105 201 124 241 144 227 Q125 265 92 237 C49 201 106 174 75 136 Q62 115 64 62Z',
         grad(72, 65, 153, 203, hair, '#dbd6f4', '#fffaff', side > 0 ? '#c7b4ec' : '#83d7d6'),
@@ -749,8 +1108,7 @@ window.Dragon = (() => {
   const cutout = new Path2D(
     'M211 0 H1040 V455 L960 477 L978 538 L934 578 L906 491 L895 447 Q893 480 849 489 C851 528 847 572 806 601 Q776 663 848 664 C780 686 722 652 764 577 Q770 557 779 541 Q760 550 735 540 Q761 531 777 491 Q740 527 697 544 Q669 555 655 558 L605 558 Q559 556 531 544 Q521 553 505 555 Q449 555 404 526 Q385 512 367 515 L331 484 L315 518 L280 574 L253 552 L271 506 L228 483Z',
   )
-  // Optional eyelids are drawn over the portrait. The default path always presents
-  // the original smile and gaze with no edits to the face, including during sleep.
+  // The original portrait supplies the features and the iris texture.
   function lidOverlay(right, amount) {
     const w = clamp(amount)
     if (w < 0.004) return
@@ -810,22 +1168,224 @@ window.Dragon = (() => {
       lineTo(`M${x - dir * 9} ${y + 6}l${dir * 22} -9 M${x - dir * 18} ${y + 12}l${dir * 17} -1`, '#321f35', 4)
     })
   }
+
+  // Eye apertures and iris samples use the original portrait's coordinates.
+  // The irises sit behind both lash lines. The unchanged portrait is the neutral sample.
+  const aperture = [
+    'M473 444 Q489 407 524 407 Q554 403 580 433 Q580 452 570 469 Q543 487 505 484 Q482 474 473 444Z',
+    'M677 395 Q690 356 728 356 Q764 356 783 382 Q772 428 748 438 Q722 443 699 440 Q681 421 677 395Z',
+  ]
+  const centerIris = [
+    [541, 444, 39.3, 42.7],
+    [722, 398, 40.2, 45.3],
+  ]
+  function irisLayer(side, s) {
+    const [x, y, rx, ry] = centerIris[side]
+    // Local texture axes are tilted in the source. Use the inverse bind rotation for gaze.
+    const dx = s.gx + (side ? -1 : 1) * s.vergence,
+      dy = s.gy
+    if (abs(dx) + abs(dy) < 0.08) return
+    const u = dx * levelCos + dy * levelSin,
+      v = dy * levelCos - dx * levelSin
+    c.save()
+    c.clip(curve(aperture[side]))
+    c.fillStyle = grad(x, y - 43, x + 8, y + 38, '#ada3b2', '#fcf5f8', '#fffaf5', '#fff')
+    c.fillRect(x - 105, y - 85, 210, 170)
+    c.save()
+    const region = new Path2D()
+    region.ellipse(x + u, y + v, rx, ry, -0.23, 0, TAU)
+    c.clip(region)
+    c.translate(x + u, y + v)
+    const g = grad(-5, -39, 7, 41, '#122436', '#1f5761', '#72ccb2', '#a6eed5')
+    c.fillStyle = g
+    c.fillRect(-48, -49, 96, 98)
+    // Only sample the iris from beneath the lashes. Its outline and highlights
+    // stay on the original colored disk when the gaze crosses a lid boundary.
+    const irisClip = side
+      ? 'M-38 -4 Q-29 -39 3 -40 Q29 -40 39 -8 L44 42 L-30 43Z'
+      : 'M-41 -7 Q-24 -39 6 -36 Q32 -35 39 -4 L41 37 L-40 43Z'
+    c.clip(curve(irisClip))
+    c.drawImage(portrait, x - 46, y - 48, 92, 96, -46, -48, 92, 96)
+    end()
+    c.strokeStyle = '#182139'
+    c.lineWidth = 3.4
+    c.stroke(region)
+    end()
+  }
+  // The source eye centres are at (541,444) and (722,398). Their neutral
+  // line is horizontal in head space, regardless of where the character looks.
+  const level = Math.atan2(46, 181),
+    levelCos = cos(level),
+    levelSin = sin(level)
+  const U = 210,
+    V = 0,
+    TW = 840,
+    TH = 700,
+    NX = 28,
+    NY = 25
+  const vertices = [],
+    triangles = []
+  for (let row = 0; row <= NY; row++)
+    for (let col = 0; col <= NX; col++) {
+      const u = (col * TW) / NX,
+        v = (row * TH) / NY
+      const dx = u + U - 632,
+        dy = v - 330
+      const x = dx * levelCos - dy * levelSin,
+        y = dx * levelSin + dy * levelCos
+      // Curved head surface in object space. Forehead and cheekbones sit in
+      // front of the ears. Back hair, horns and bows turn behind the face.
+      const rr = (x / 335) ** 2 + ((y - 9) / 307) ** 2
+      const z = -92 + 246 * Math.exp(-1.04 * rr) + 16 * Math.exp(-((x / 55) ** 2 + ((y - 130) / 60) ** 2))
+      const n = vertices.length
+      vertices.push({ x, y, z, u, v, X: 0, Y: 0 })
+      if (row && col) triangles.push(n - NX - 2, n - NX - 1, n, n - NX - 2, n, n - 1)
+    }
+  let surface = null
+  function buffer(w, h) {
+    const cv = document.createElement('canvas')
+    cv.width = w
+    cv.height = h
+    const ctx = cv.getContext('2d', { willReadFrequently: true })
+    ctx.imageSmoothingQuality = 'high'
+    return { cv, ctx }
+  }
+  function prepareHead(width) {
+    const n = Math.ceil(min(764, max(124, width * 0.85)))
+    if (surface && surface.n === n) return surface
+    const m = n <= 200 ? 0.25 : n <= 423 ? 0.5 : 1
+    const tex = buffer(TW * m, TH * m),
+      out = buffer(n, n)
+    const storage = out.ctx.createImageData(n, n)
+    const t = tex.ctx
+    t.scale(m, m)
+    t.translate(-U, 0)
+    t.clip(cutout)
+    t.drawImage(portrait, U, 0, TW, TH, U, 0, TW, TH)
+    const mat = t.getImageData(0, 0, tex.cv.width, tex.cv.height)
+    surface = { n, m, tex, out, storage, mat: mat.data, prev: '' }
+    return surface
+  }
+  function eyesOnSurface(S, s) {
+    const closed = window.Dragon.blink ? s.closure : 0
+    const one = window.Dragon.blink ? max(closed, s.wink) : 0
+    const cache = [one, closed, s.gx, s.gy, s.vergence].map((x) => Math.round(x * 50)).join(',')
+    if (S.prev === cache) return
+    S.prev = cache
+    const old = c,
+      ctx = S.tex.ctx
+    const x = 410,
+      y = 316,
+      w = 440,
+      h = 196
+    c = ctx
+    try {
+      ctx.save()
+      const box = new Path2D()
+      box.rect(x, y, w, h)
+      ctx.clip(box)
+      ctx.clearRect(x, y, w, h)
+      ctx.drawImage(portrait, U, 0, TW, TH, U, 0, TW, TH)
+      irisLayer(0, s)
+      irisLayer(1, s)
+      lidOverlay(false, one)
+      lidOverlay(true, closed)
+    } finally {
+      ctx.restore()
+      c = old
+    }
+    const m = S.m,
+      patch = ctx.getImageData((x - U) * m, y * m, w * m, h * m).data
+    const rowBytes = w * m * 4
+    for (let j = 0; j < h * m; j++)
+      S.mat.set(patch.subarray(j * rowBytes, (j + 1) * rowBytes), ((y * m + j) * TW * m + (x - U) * m) * 4)
+  }
+  // Software textured triangle rasterizer. Orthographic projection keeps the
+  // original line weights at desktop scale and works without GPU acceleration.
+  function triangle(S, a, b, d) {
+    const n = S.n,
+      m = S.m,
+      src = S.mat,
+      dst = S.storage.data
+    const ux = b.X - a.X,
+      uy = b.Y - a.Y,
+      vx = d.X - a.X,
+      vy = d.Y - a.Y
+    const det = ux * vy - uy * vx
+    if (det < 0.00001) return
+    const l = max(0, Math.floor(min(a.X, b.X, d.X))),
+      r = min(n - 1, Math.ceil(max(a.X, b.X, d.X)))
+    const t = max(0, Math.floor(min(a.Y, b.Y, d.Y))),
+      bot = min(n - 1, Math.ceil(max(a.Y, b.Y, d.Y)))
+    const dbx = vy / det,
+      dby = -vx / det,
+      ddx = -uy / det,
+      ddy = ux / det
+    const du = (b.u - a.u) * m,
+      dv = (b.v - a.v) * m,
+      eu = (d.u - a.u) * m,
+      ev = (d.v - a.v) * m
+    const w = TW * m,
+      h = TH * m
+    const baseU = a.u * m - 0.5,
+      baseV = a.v * m - 0.5
+    for (let y = t; y <= bot; y++) {
+      let q = (l + 0.5 - a.X) * dbx + (y + 0.5 - a.Y) * dby,
+        k = (l + 0.5 - a.X) * ddx + (y + 0.5 - a.Y) * ddy
+      for (let x = l; x <= r; x++, q += dbx, k += ddx) {
+        if (q < -0.000001 || k < -0.000001 || q + k > 1.000001) continue
+        const u = baseU + du * q + eu * k,
+          v = baseV + dv * q + ev * k
+        const sx = u | 0,
+          sy = v | 0
+        if (u < 0 || v < 0 || sx >= w - 1 || sy >= h - 1) continue
+        const i = (sy * w + sx) * 4,
+          j = i + w * 4,
+          off = (y * n + x) * 4
+        if (!(src[i + 3] | src[i + 7] | src[j + 3] | src[j + 7])) continue
+        const rx = u - sx,
+          ry = v - sy
+        const aa = (1 - rx) * (1 - ry) * src[i + 3],
+          bb = rx * (1 - ry) * src[i + 7],
+          cc = (1 - rx) * ry * src[j + 3],
+          dd = rx * ry * src[j + 7]
+        const alpha = aa + bb + cc + dd
+        if (alpha < 0.45) continue
+        const inv = 1 / alpha
+        for (let e = 0; e < 3; e++)
+          dst[off + e] = (aa * src[i + e] + bb * src[i + 4 + e] + cc * src[j + e] + dd * src[j + 4 + e]) * inv
+        dst[off + 3] = alpha
+      }
+    }
+  }
   function head(s, t, hx, hy) {
     if (!portrait) return
-    // One uniform scale, plus a rigid nod around the upper neck.
-    const size = 0.353
-    group(hx, hy + 1, neck(s).roll, size)
-    c.translate(-632, -330)
-    c.clip(cutout)
-    c.imageSmoothingEnabled = true
-    c.imageSmoothingQuality = 'high'
-    c.drawImage(portrait, 210, 0, 835, 700, 210, 0, 835, 700)
-    if (window.Dragon.blink) {
-      const squint = clamp(s.asleep * 1.15 + s.yawn + s.happy)
-      const shut = max(1 - blink(t), squint)
-      lidOverlay(false, max(shut, s.cushion))
-      lidOverlay(true, shut)
+    const S = prepareHead(c.canvas.width)
+    eyesOnSurface(S, s)
+    const roll = neck(s).roll
+    const sy = sin(s.yaw),
+      cy = cos(s.yaw),
+      sp = sin(s.pitch),
+      cp = cos(s.pitch),
+      sr = sin(roll),
+      cr = cos(roll)
+    // Apply pitch and yaw about the upper neck, then roll in the view plane.
+    const pixels = S.n / 404,
+      scale = 0.353 * pixels
+    for (const p of vertices) {
+      const y = (p.y - 88) * cp + p.z * sp + 88
+      const z = p.z * cp - (p.y - 88) * sp
+      const x = p.x * cy + z * sy
+      p.X = S.n * 0.5 + scale * (x * cr - y * sr)
+      p.Y = S.n * 0.5 + scale * (x * sr + y * cr)
     }
+    S.storage.data.fill(0)
+    for (let j = 0; j < triangles.length; j += 3)
+      triangle(S, vertices[triangles[j]], vertices[triangles[j + 1]], vertices[triangles[j + 2]])
+    S.out.ctx.putImageData(S.storage, 0, 0)
+    c.save()
+    c.imageSmoothingQuality = 'high'
+    c.drawImage(S.out.cv, hx - 202, hy - 201, 404, 404)
     end()
   }
   // Shoulder motion travels to the outer spars, followed by a small recoil.
@@ -982,17 +1542,17 @@ window.Dragon = (() => {
       sl = s.side
     for (let sign of [-1, 1]) {
       const x = 257 + sign * (23 + 26 * k) + sl * (102 + 13 * sign),
-        dy = 463 - sl * (13 - sign * 15) - k * 2 + 0.34 * k * wave(t, 5.31, sign)
+        dy = 463 - sl * (13 - sign * 15) - k * 2 + 0.34 * k * wave(t, 5.31, sign) - 5 * max(0, -sign * s.heel)
       const p = new Path2D()
       p.moveTo(cx + sign * 21, cy + 71)
       p.quadraticCurveTo(cx + sign * (19 + k * 57), cy + 111 - 36 * k, x, dy - 6)
       lineTo(p, line, 40)
       lineTo(p, grad(0, 390, 0, 456, shadow, hair), 35)
-      boot(x, dy, sign * (0.035 + k * 0.43) + sl * 0.76)
+      boot(x, dy, sign * (0.035 + k * 0.43 + 0.13 * max(0, -sign * s.heel)) + sl * 0.76)
     }
   }
   function outfit(s, t, cx, cy) {
-    group(cx, cy, -0.045 * s.side)
+    group(cx, cy, -0.045 * s.side + s.spineRoll + 0.003 * s.shoulderAsym)
     const r = 15 * s.sit - 12 * s.side
     const f = 2.5 * wave(t, 3.45)
     // Skirt with a separate lace underskirt, pleats and scalloped hem.
@@ -1261,8 +1821,8 @@ window.Dragon = (() => {
     c.clearRect(0, 0, canvas.width, canvas.height)
     c.scale(canvas.width / 512, canvas.height / 512)
     c.lineCap = c.lineJoin = 'round'
-    const cx = 256 + s.lean + 0.32 * s.x,
-      cy = 232 + 35 * s.sit + 0.5 * s.breathe + 0.28 * s.y
+    const cx = 256 + s.lean + 0.32 * s.x + s.torsoX,
+      cy = 232 + 35 * s.sit + 0.5 * s.breathe + 0.28 * s.y + s.torsoDown
     const { x: hx, y: hy } = neck(s)
     tail(s, t)
     for (let sign of [-1, 1]) wing(s, t, sign, cx, cy)
@@ -1321,8 +1881,8 @@ window.Dragon = (() => {
       ],
       right = [s.rx, s.ry]
     const arms = (lower) => {
-      sleeve(-1, s, cx - 45, cy + 13, ...left, lower)
-      sleeve(1, s, cx + 45, cy + 13, ...right, lower)
+      sleeve(-1, s, cx - 45 + s.torsoX * 0.3, cy + 13 - s.shoulderAsym, ...left, lower)
+      sleeve(1, s, cx + 45 + s.torsoX * 0.3, cy + 13 + s.shoulderAsym, ...right, lower)
     }
     const hands = () => {
       hand(-1, s, ...left, s.lturn - 0.14, s.fist, s.fingers * (1 - s.stress), s.lk)
@@ -1348,7 +1908,7 @@ window.Dragon = (() => {
     targets,
     draw,
     load,
-    blink: false,
-    geometry: { keys, neck, wingAngles, tailPoints, screen, hinge },
+    blink: true,
+    geometry: { keys, neck, wingAngles, tailPoints, screen, hinge, look, blink, level },
   }
 })()

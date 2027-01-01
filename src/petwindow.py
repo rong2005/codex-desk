@@ -203,7 +203,7 @@ class Companion:
         if type(xy) != list or len(xy) != 2 or not all(type(n) == int and abs(n) < 100000 for n in xy):
             xy = None
         self.l = Layer(self.panel, br.settings["size"], xy, br.check)
-        self.l.blink = br.settings.get("blink", False)
+        self.l.blink = br.settings.get("blink", True)
         self.l.paint("stand")
         self.due_render = 0
         self.drag = None
@@ -314,7 +314,7 @@ class Companion:
         if now >= self.next_check:
             self.next_check = now + 1.5
             old = (l.x, l.y)
-            l.blink = b.settings.get("blink", False)
+            l.blink = b.settings.get("blink", True)
             l.resize(b.settings["size"])
             if old != (l.x, l.y):
                 l.pose = None
@@ -343,6 +343,7 @@ class Companion:
             if now - self.hover > 0.19:
                 self.last = now
                 b.set_visible(True)
+                l.glance = max(-1, min(1, (pt.X - l.x) * 2 / l.px - 1))
                 l.reveal()
                 self.due_render = 1
         else:

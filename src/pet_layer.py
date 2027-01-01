@@ -114,7 +114,8 @@ class Layer:
         self.dc = None
         self.raw = None
         self.frames = 0
-        self.blink = False
+        self.blink = True
+        self.glance = None
         self.clock = time.monotonic()
         self.last_request = 0.0
         self.pose = None
@@ -229,12 +230,14 @@ class Layer:
                 dict(
                     role="frame",
                     blink=self.blink,
+                    glance=self.glance,
                     seq=self.requested,
                     pose=pose,
                     time=stamp if stamp is not None else now - self.clock,
                 )
             )
         )
+        self.glance = None
         return True
 
     def hit(self, x, y):

@@ -17,7 +17,7 @@ RUN_NAME = "CodexDeskCompanion"
 STORE = Path(os.getenv("LOCALAPPDATA", str(Path.home()))) / "CodexDesk"
 PREFS = "companion-v4.json"
 # Keep a running 4.0 editor intact during upgrades. The pet and watcher remain singletons.
-EDITOR_ROLE = "main_4_1_1"
+EDITOR_ROLE = "main_4_2"
 NO_WINDOW = getattr(subprocess, "CREATE_NO_WINDOW", 0)
 kernel = ct.WinDLL("kernel32", use_last_error=True)
 
@@ -186,7 +186,7 @@ def preferences(store=STORE):
         "show": o.get("show") is True,
         "follow": bool(get_run()),
         "private": o.get("private") is True,
-        "blink": o.get("blink") is True,
+        "blink": o.get("blink") is not False,
         "size": o.get("size") if o.get("size") in (104, 136, 168, 208) else 136,
     }
 
@@ -238,7 +238,7 @@ def apply(values, store=STORE, exe=None, spawn=True):
         raise ValueError("无效选项。")
     prior = get_run()
     new = autorun(exe) if values["follow"] else ""
-    installed = STORE.parent / "Programs" / "CodexDesk" / "CodexDesk-Python-4.1.1.exe"
+    installed = STORE.parent / "Programs" / "CodexDesk" / "CodexDesk-Python-4.2.exe"
     if new and not exe and prior == autorun(installed) and installed.is_file():
         new = prior
         exe = installed
@@ -247,7 +247,7 @@ def apply(values, store=STORE, exe=None, spawn=True):
     if prior and not prior.endswith(" --watch-codex"):
         raise ValueError("已有其他启动项，请核对后再试。")
     saved = {k: values[k] for k in ("show", "size", "private")}
-    saved["blink"] = values.get("blink") is True
+    saved["blink"] = values.get("blink") is not False
     path = store / PREFS
     safe(store, path)
     before = path.read_bytes() if path.is_file() else None
