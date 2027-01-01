@@ -1,10 +1,32 @@
-# Codex 配置台 · Codex Desk
+<p align="center">
+  <strong>简体中文</strong>　·　<a href="README.en.md">English</a>　·　<a href="https://rong2005.github.io/codex-desk/">产品主页</a>　·　<a href="https://rong2005.github.io/codex-desk/#limits">在线试算</a>　·　<a href="https://github.com/rong2005/codex-desk/releases/tag/v3.0.0">全部下载</a>
+</p>
 
-**简体中文**　|　[English](README.en.md)　|　[下载 Windows 版](https://github.com/rong2005/codex-desk/releases/latest)　|　[构建与测试](docs/BUILD.zh-CN.md)　|　[MIT 许可证](LICENSE)
+<p align="center">
+  <a href="https://rong2005.github.io/codex-desk/"><img src="docs/brand/banner-zh.png" width="100%" alt="Codex Desk 配置台 · 最多 32 个 Ultra 子代理并发，预计可用上下文约 828K"></a>
+</p>
 
-**在一个窗口里，给不同的 Codex 项目设置不同的模型、推理强度和子代理数量。** 可以只改当前项目，保留其他项目的默认值。每次保存前都能看到改动了哪些文件和参数。
+<p align="center">
+  <a href="https://github.com/rong2005/codex-desk/releases/download/v3.0.0/CodexDesk-Python-3.0.exe"><img src="docs/brand/exe-zh.png" width="290" alt="直接下载 Windows 版 EXE"></a>&nbsp;&nbsp;<a href="https://github.com/rong2005/codex-desk/releases/download/v3.0.0/CodexDesk-3.0.0-Windows-x64.zip"><img src="docs/brand/zip-zh.png" width="212" alt="下载 Windows x64 便携 ZIP"></a>
+</p>
 
-A bilingual Windows settings editor for Codex. [Read the English guide →](README.en.md)
+<p align="center">
+  <a href="https://github.com/rong2005/codex-desk/releases/tag/v3.0.0"><img src="docs/brand/badge-version.png" width="93" alt="v3.0.0"></a> <a href="https://github.com/rong2005/codex-desk/releases/tag/v3.0.0"><img src="docs/brand/badge-win.png" width="140" alt="Windows x64"></a> <a href="docs/BUILD.zh-CN.md"><img src="docs/brand/badge-py.png" width="130" alt="Python 3.12"></a> <a href="LICENSE"><img src="docs/brand/badge-mit.png" width="78" alt="MIT"></a> <a href="README.en.md"><img src="docs/brand/badge-lang.png" width="108" alt="中文 / English"></a>
+</p>
+
+**Codex 配置台** 让你在 Windows 上按项目设置并发和推理档位。主代理和子代理可以各选一个模型，改动保存前会列出涉及的文件和新旧值。
+
+## 17 秒演示 · 从 4 个 High 到 32 个 Ultra
+
+点击 **32 × Ultra**，将子代理并发上限设为 **32**，再点击「使用上限」。示例模型的窗口为 872,000 tokens，按 95% 折算，预计可用 **828,400 tokens（约 828K）**。
+
+[![中文操作演示：选择 32 × Ultra，使用 872,000 tokens 窗口上限，查看预计可用的 828,400 tokens，再预览更改](docs/images/demo-zh.gif)](https://rong2005.github.io/codex-desk/#demo)
+
+<p align="center">
+  <a href="https://rong2005.github.io/codex-desk/#demo">播放可暂停的视频</a>　·　<a href="docs/images/demo-en.gif">English demo</a>　·　<a href="docs/images/desk-zh.png">查看高清界面</a>
+</p>
+
+> 这是示例项目的配置演示。主代理单独计数，32 个子代理加上主代理共 33 个名额。实际并发和可用窗口受模型、客户端、账户和任务影响。保存不会启动代理。
 
 ## 主要功能
 
@@ -16,10 +38,6 @@ A bilingual Windows settings editor for Codex. [Read the English guide →](READ
 | **看清可用上下文** | 设置窗口和自动压缩阈值。若本机模型目录给出的窗口是 872,000、有效比例是 95%，界面就会显示预计可用 828,400 tokens。 |
 | **设置权限和保存位置** | 调整文件访问、命令审批和联网策略。可将项目成果、工作文件与临时文件分别放在 `outputs`、`work` 和 `work/tmp`。 |
 | **预览和恢复修改** | 保存前对比原值与新值，自动备份。若其他程序改动了文件，配置台会停止覆盖。 |
-
-**中文 / English** · 明暗主题 · 90%–150% 界面缩放 · 高分屏适配 · 本机运行
-
-[![Codex 配置台中文界面，展示示例项目的并发上限、模型分配和上下文窗口](docs/images/desk-zh.png)](docs/images/desk-zh.png)
 
 ## 第一次使用
 
@@ -39,7 +57,7 @@ A bilingual Windows settings editor for Codex. [Read the English guide →](READ
 | 深度分析 | 8 | Max | 多模块分析与复核 |
 | 高并发 | 32 | Ultra | 可以拆分的大量独立任务 |
 
-**保存并发上限不会启动代理。** 预设会优先选用支持该强度的当前模型，主代理的模型与档位可以单独调整。可用档位、实际并发和用量取决于客户端、账户和任务。高并发搭配 Ultra 可能很快消耗额度。
+初次使用建议从 4 个 High 开始。任务可以独立完成时再提高并发。高并发搭配 Ultra 可能很快消耗额度。
 
 <details>
 <summary>查看新手指南与快捷键</summary>
@@ -78,6 +96,10 @@ py -3.12 -m venv .venv
 ```
 
 [中文构建与测试说明](docs/BUILD.zh-CN.md) · [双语验证报告](docs/QA.md) · [版本记录](CHANGELOG.md) · [第三方许可](src/THIRD_PARTY.txt)
+
+## 参与和分享
+
+欢迎在 [Issues](https://github.com/rong2005/codex-desk/issues) 反馈使用体验。分享项目时可使用[双语介绍、动图和分享封面](docs/SHARE.md)。
 
 ## 许可证
 

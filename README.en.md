@@ -1,8 +1,32 @@
-# Codex Desk · Codex 配置台
+<p align="center">
+  <a href="README.md">简体中文</a>　·　<strong>English</strong>　·　<a href="https://rong2005.github.io/codex-desk/en/">Website</a>　·　<a href="https://rong2005.github.io/codex-desk/en/#limits">Try the calculator</a>　·　<a href="https://github.com/rong2005/codex-desk/releases/tag/v3.0.0">All downloads</a>
+</p>
 
-[简体中文](README.md)　|　**English**　|　[Download for Windows](https://github.com/rong2005/codex-desk/releases/latest)　|　[Build and test](docs/BUILD.en.md)　|　[MIT License](LICENSE)
+<p align="center">
+  <a href="https://rong2005.github.io/codex-desk/en/"><img src="docs/brand/banner-en.png" width="100%" alt="Codex Desk for Windows · Set a limit of 32 Ultra subagents and preview approximately 828K usable tokens"></a>
+</p>
 
-**Set different models, reasoning levels and subagent limits for each Codex project in one Windows app.** Change a single project while keeping your other defaults intact. Review exactly which files and values will change before saving.
+<p align="center">
+  <a href="https://github.com/rong2005/codex-desk/releases/download/v3.0.0/CodexDesk-Python-3.0.exe"><img src="docs/brand/exe-en.png" width="336" alt="Download for Windows · EXE"></a>&nbsp;&nbsp;<a href="https://github.com/rong2005/codex-desk/releases/download/v3.0.0/CodexDesk-3.0.0-Windows-x64.zip"><img src="docs/brand/zip-en.png" width="226" alt="Download portable ZIP for Windows x64"></a>
+</p>
+
+<p align="center">
+  <a href="https://github.com/rong2005/codex-desk/releases/tag/v3.0.0"><img src="docs/brand/badge-version.png" width="93" alt="v3.0.0"></a> <a href="https://github.com/rong2005/codex-desk/releases/tag/v3.0.0"><img src="docs/brand/badge-win.png" width="140" alt="Windows x64"></a> <a href="docs/BUILD.en.md"><img src="docs/brand/badge-py.png" width="130" alt="Python 3.12"></a> <a href="LICENSE"><img src="docs/brand/badge-mit.png" width="78" alt="MIT"></a> <a href="README.md"><img src="docs/brand/badge-lang.png" width="108" alt="中文 / English"></a>
+</p>
+
+**Codex Desk** is a Windows app for tuning concurrency and reasoning per project. Pick separate models for the primary agent and subagents, then review the files and values that will change.
+
+## 17-second demo · From 4 High to 32 Ultra subagents
+
+Choose **32 × Ultra** to set a limit of **32 concurrent Ultra subagents**, then select **Use max**. The example model has an 872,000-token window. At 95%, that gives **828,400 usable tokens (about 828K)**.
+
+[![English demonstration of 32 × Ultra, an 872,000-token window with 828,400 usable tokens, and the save preview](docs/images/demo-en.gif)](https://rong2005.github.io/codex-desk/en/#demo)
+
+<p align="center">
+  <a href="https://rong2005.github.io/codex-desk/en/#demo">Watch with playback controls</a>　·　<a href="docs/images/demo-zh.gif">中文演示</a>　·　<a href="docs/images/desk-en.png">Full-size screenshot</a>
+</p>
+
+> This demo uses a sample project. The primary agent has its own slot, for a total of 33. Concurrency and usable context depend on the model, client, account and task. Saving starts no agents.
 
 ## Key features
 
@@ -14,10 +38,6 @@
 | **Estimate usable context** | Set the window size and automatic compaction threshold. A model catalog that specifies an 872,000-token window and 95% usable context yields an estimate of 828,400 tokens. |
 | **Control access and file placement** | Choose file access, command approvals and networking. Direct deliverables, working files and temporary data to `outputs`, `work` and `work/tmp` in the project. |
 | **Preview and restore changes** | Compare old and new values before saving. Get automatic backups and prevent overwrites if another program changes the file. |
-
-**English / 中文** · Light and dark themes · 90%–150% zoom · High-DPI support · Runs locally
-
-[![Codex Desk in English, showing a sample project's concurrency, models and context window](docs/images/desk-en.png)](docs/images/desk-en.png)
 
 ## Get started
 
@@ -37,7 +57,7 @@
 | In-depth | 8 | Max | Multi-module analysis and reviews |
 | High concurrency | 32 | Ultra | Many independent tasks |
 
-**Saving a limit does not start any agents.** Presets prefer your current model when it supports the selected effort. The primary agent has separate controls. Model availability, actual concurrency and usage depend on your account, client and task. High concurrency with Ultra can consume quota quickly.
+Try four High-effort subagents first. Increase concurrency when tasks can run independently. High concurrency with Ultra can consume quota quickly.
 
 <details>
 <summary>View preset options and keyboard shortcuts</summary>
@@ -76,6 +96,10 @@ py -3.12 -m venv .venv
 ```
 
 [Build and test](docs/BUILD.en.md) · [Bilingual verification report](docs/QA.md) · [Release notes](CHANGELOG.md) · [Third-party notices](src/THIRD_PARTY.txt)
+
+## Contribute and share
+
+Share feedback in [Issues](https://github.com/rong2005/codex-desk/issues). Use our [bilingual descriptions, demos and cover images](docs/SHARE.md) to introduce the project.
 
 ## License
 
