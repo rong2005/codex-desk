@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://rong2005.github.io/codex-desk/sitemap.xml
